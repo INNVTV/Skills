@@ -1,0 +1,21 @@
+{
+  "name": "innvtv-skills",
+  "owner": {
+    "name": "INNVTV"
+  },
+  "metadata": {
+    "description": "Reusable agent skills from INNVTV",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "stratadocs",
+      "description": "Strata Docs: single-file, interactive, zoomable C4 architecture documents with hover focus, playable flows and tag overlays.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/stratadocs"
+      ]
+    }
+  ]
+}

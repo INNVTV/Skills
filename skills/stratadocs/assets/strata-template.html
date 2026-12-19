@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Strata Docs engine 1.0">
+<title>Strata Doc</title>
+<style>
+/* ==========================================================================
+   Strata Docs engine 1.0 — single-file interactive C4 architecture document.
+   Do not edit the engine to author a doc: edit the JSON model at the bottom.
+   ========================================================================== */
+:root, [data-theme="dark"] {
+  --bg: #07080a;
+  --bg-grid: rgba(255,255,255,.055);
+  --surface: #0f1114;
+  --surface-2: #15181c;
+  --surface-3: #1c2025;
+  --line: #2a2e34;
+  --line-strong: #3a3f47;
+  --text: #eef1f4;
+  --text-2: #b7bdc6;
+  --muted: #7d848e;
+  --accent: #4a9ad8;
+  --accent-strong: #6fb4ea;
+  --accent-ink: #04121e;
+  --edge: #59606a;
+  --edge-hot: #6fb4ea;
+  --shadow: 0 10px 30px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4);
+  --t-person: #5fb0ec;
+  --t-system: #4a8fd4;
+  --t-app: #2fb5a8;
+  --t-store: #9a7be0;
+  --t-component: #e0a447;
+  --t-external: #6e7681;
+  --s-future: #7fb7ff;
+  --s-deprecated: #e6a23c;
+  --s-removed: #f06a6a;
+  --s-live: #49c98a;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f5f6f8;
+  --bg-grid: rgba(10,20,30,.09);
+  --surface: #ffffff;
+  --surface-2: #f2f4f7;
+  --surface-3: #e8ebf0;
+  --line: #dde1e7;
+  --line-strong: #c4cad3;
+  --text: #11151a;
+  --text-2: #3d4652;
+  --muted: #6a7380;
+  --accent: #1f6fb5;
+  --accent-strong: #165a95;
+  --accent-ink: #ffffff;
+  --edge: #8f98a4;
+  --edge-hot: #1f6fb5;
+  --shadow: 0 10px 24px rgba(15,25,40,.14), 0 2px 5px rgba(15,25,40,.08);
+  --t-person: #2b84cc;
+  --t-system: #1f6fb5;
+  --t-app: #11877c;
+  --t-store: #7652c7;
+  --t-component: #b87a15;
+  --t-external: #7a838f;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.45 Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+button, input { font: inherit; color: inherit; }
+a { color: var(--accent-strong); }
+:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 18px; padding: 10px 16px;
+  border-bottom: 1px solid var(--line); background: var(--surface); min-height: 58px; flex-wrap: wrap;
+}
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand .title { font-weight: 300; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.brand .sub { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.crumbs { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow: hidden; }
+.crumbs button {
+  background: none; border: 0; padding: 4px 8px; border-radius: 6px; cursor: pointer; color: var(--text-2);
+  white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis;
+}
+.crumbs button:hover { background: var(--surface-3); color: var(--text); }
+.crumbs button[aria-current="page"] { color: var(--text); font-weight: 500; }
+.crumbs .sep { color: var(--muted); }
+.crumbs .back { border: 1px solid var(--line); margin-right: 6px; }
+.tools { display: flex; gap: 8px; align-items: center; position: relative; }
+.search { position: relative; }
+.search input {
+  width: 220px; padding: 7px 10px 7px 30px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.search svg { position: absolute; left: 9px; top: 9px; width: 14px; height: 14px; stroke: var(--muted); fill: none; stroke-width: 2; }
+.results {
+  position: absolute; top: 38px; right: 0; width: 300px; max-height: 320px; overflow: auto; z-index: 40;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; display: none;
+}
+.results.open { display: block; }
+.results button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 7px 9px; border-radius: 7px; cursor: pointer; }
+.results button:hover, .results button.active { background: var(--surface-3); }
+.results small { display: block; color: var(--muted); font-size: 11px; }
+.icon-btn {
+  border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 6px 10px; cursor: pointer; color: var(--text-2);
+}
+.icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.rail-toggle { display: none; }
+
+/* ---------- layout ---------- */
+.main { flex: 1; display: flex; min-height: 0; position: relative; }
+.rail {
+  width: 264px; flex: none; border-right: 1px solid var(--line); background: var(--surface);
+  overflow: auto; padding: 14px 14px 24px;
+}
+.rail h2 { font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+.rail h2:first-child { margin-top: 0; }
+.level-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+.level-card .lv { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-strong); }
+.level-card .nm { font-size: 15px; margin-top: 2px; }
+.level-card p { margin: 6px 0 0; color: var(--text-2); font-size: 12.5px; }
+.flow-list button {
+  display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface-2);
+  border-radius: 9px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer;
+}
+.flow-list button:hover { border-color: var(--line-strong); }
+.flow-list button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.flow-list small { display: block; color: var(--muted); font-size: 11.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface-2);
+  border-radius: 999px; padding: 3px 10px 3px 8px; cursor: pointer; font-size: 12px; color: var(--text-2);
+}
+.chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.chip[aria-pressed="true"] { color: var(--text); border-color: currentColor; background: var(--surface-3); }
+.tag-group { margin-bottom: 8px; }
+.tag-group > span { display: block; font-size: 11px; color: var(--muted); margin: 0 0 4px 2px; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; color: var(--text-2); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.hint { font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+
+/* ---------- stage ---------- */
+.stage {
+  flex: 1; position: relative; overflow: hidden; min-width: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-grid) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+.stage.panning { cursor: grabbing; }
+.canvas-wrap { position: absolute; inset: 0; will-change: transform, opacity; }
+.canvas-wrap.anim { transition: transform .26s cubic-bezier(.2,.7,.2,1), opacity .26s ease; }
+svg.canvas { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.zoomctl { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+.zoomctl button { width: 34px; height: 34px; padding: 0; }
+
+/* nodes */
+.node { cursor: pointer; outline: none; }
+.node .card { transition: transform .22s ease-out, filter .22s ease-out; transform-box: fill-box; transform-origin: center; }
+.node .body { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; transition: stroke .2s, fill .2s; }
+.node .stripe { transition: opacity .2s; }
+.node .name { fill: var(--text); font-size: 14.5px; font-weight: 500; }
+.node .kind { fill: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.node .desc { fill: var(--text-2); font-size: 11.5px; }
+.node .badge-bg { fill: var(--surface-3); }
+.node .zoom-badge { cursor: zoom-in; }
+.node .zoom-badge rect { fill: var(--surface-3); stroke: var(--line-strong); }
+.node .zoom-badge:hover rect { stroke: var(--accent-strong); }
+.node .zoom-badge text { fill: var(--text-2); font-size: 10.5px; }
+.node .zoom-badge path { stroke: var(--text-2); fill: none; stroke-width: 1.6; }
+.node .ring { fill: none; stroke: transparent; stroke-width: 2; }
+.node.ext .body { fill: var(--surface-2); stroke-dasharray: 5 4; }
+.node.ext .name { fill: var(--text-2); }
+.node.st-future .body { stroke-dasharray: 6 4; stroke: var(--s-future); }
+.node.st-deprecated .card { filter: saturate(.45); }
+.node.st-removed .card { opacity: .5; }
+.node:hover .card, .node.lit-self .card, .node:focus-visible .card { transform: translateY(-3px) scale(1.03); filter: drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
+.node:hover .body, .node.lit-self .body, .node:focus-visible .body { stroke: var(--accent-strong); }
+.node.selected .ring { stroke: var(--accent-strong); }
+.node.pulse .ring { animation: pulse 1.1s ease-out 2; }
+@keyframes pulse { 0% { stroke: var(--accent-strong); stroke-width: 2; } 70% { stroke-width: 9; stroke: transparent; } 100% { stroke: transparent; } }
+
+/* edges */
+.edge { cursor: pointer; }
+.edge .hit { stroke: transparent; stroke-width: 16; fill: none; }
+.edge .line { stroke: var(--edge); stroke-width: 1.6; fill: none; transition: stroke .2s, stroke-width .2s; }
+.edge.st-future .line { stroke-dasharray: 7 5; }
+.edge .lbl-bg { fill: var(--bg); opacity: .92; }
+.edge .lbl { fill: var(--text-2); font-size: 11px; }
+.edge .lbl-tech { fill: var(--muted); font-size: 10px; }
+.edge.hot .line { stroke: var(--edge-hot); stroke-width: 2.4; stroke-dasharray: 7 6; animation: flowdash .7s linear infinite; }
+.edge.hot .lbl { fill: var(--text); }
+.edge.hot.rev .line { animation-direction: reverse; }
+@keyframes flowdash { to { stroke-dashoffset: -13; } }
+.boundary rect { fill: none; stroke: var(--line-strong); stroke-dasharray: 8 6; stroke-width: 1.4; }
+.boundary text { fill: var(--muted); font-size: 12px; letter-spacing: .08em; }
+.boundary .bname { fill: var(--text-2); font-weight: 500; letter-spacing: .02em; font-size: 13px; }
+
+/* focus dimming */
+.scene .node, .scene .edge { transition: opacity .22s ease-out; }
+.scene.dimmed .node:not(.lit), .scene.dimmed .edge:not(.lit) { opacity: .25; }
+.flowdot { fill: var(--accent-strong); filter: drop-shadow(0 0 6px var(--accent-strong)); }
+.stepno circle { fill: var(--accent); }
+.stepno text { fill: var(--accent-ink); font-size: 11px; font-weight: 700; }
+
+/* tooltip */
+.tip {
+  position: absolute; pointer-events: none; z-index: 30; max-width: 300px; padding: 9px 11px; border-radius: 9px;
+  background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 12.5px;
+  opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s;
+}
+.tip.show { opacity: 1; transform: none; }
+.tip b { font-weight: 500; }
+.tip .muted { color: var(--muted); }
+.tip ul { margin: 6px 0 0; padding-left: 16px; }
+
+/* flow bar */
+.flowbar {
+  position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 12px); width: min(720px, calc(100% - 90px));
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 10px 12px; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.flowbar.open { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.flowbar .row { display: flex; align-items: center; gap: 8px; }
+.flowbar .fname { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-strong); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flowbar .caption { margin: 6px 2px 8px; font-size: 14px; min-height: 20px; }
+.flowbar .steps { display: flex; gap: 5px; flex-wrap: wrap; }
+.flowbar .steps button {
+  min-width: 26px; height: 26px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; font-size: 12px; padding: 0 7px;
+}
+.flowbar .steps button[aria-current="step"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.flowbar .steps button.done { border-color: var(--accent); }
+
+/* drawer */
+.drawer {
+  width: 360px; flex: none; border-left: 1px solid var(--line); background: var(--surface); overflow: auto;
+  padding: 18px 18px 28px; display: none;
+}
+.drawer.open { display: block; animation: slidein .22s ease-out; }
+@keyframes slidein { from { transform: translateX(16px); opacity: 0; } }
+.drawer header { display: flex; gap: 12px; align-items: flex-start; }
+.drawer .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.drawer .ico svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.7; }
+.drawer h3 { margin: 0; font-size: 18px; font-weight: 500; }
+.drawer .kind { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.drawer .close { margin-left: auto; }
+.drawer section { margin-top: 16px; }
+.drawer h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.drawer p { margin: 0 0 8px; color: var(--text-2); }
+.drawer code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-3); padding: 1px 5px; border-radius: 4px; }
+.drawer dl { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; margin: 0; }
+.drawer dt { color: var(--muted); }
+.drawer dd { margin: 0; }
+.drawer ul { margin: 0; padding: 0; list-style: none; }
+.drawer li { margin-bottom: 4px; }
+.drawer .link-btn { background: none; border: 0; padding: 0; color: var(--accent-strong); cursor: pointer; text-align: left; }
+.drawer .link-btn:hover { text-decoration: underline; }
+.drawer .conn small { color: var(--muted); display: block; font-size: 11.5px; }
+.pill { display: inline-block; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; }
+.primary-btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 500; }
+
+/* validation banner */
+.errors { background: #3a1214; color: #ffd7d7; border-bottom: 1px solid #7a2a2e; padding: 8px 16px; font-size: 12.5px; display: none; }
+.errors.show { display: block; }
+.errors ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* responsive */
+@media (max-width: 900px) {
+  .rail { position: absolute; z-index: 25; top: 0; bottom: 0; left: 0; transform: translateX(-100%); transition: transform .22s; box-shadow: var(--shadow); }
+  .rail.open { transform: none; }
+  .rail-toggle { display: inline-block; }
+  .search input { width: 150px; }
+  .drawer { position: absolute; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; z-index: 35; border-left: 0; border-top: 1px solid var(--line-strong); border-radius: 14px 14px 0 0; box-shadow: var(--shadow); }
+  .flowbar { width: calc(100% - 24px); bottom: 10px; }
+  .zoomctl { bottom: auto; top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .node:hover .card, .node.lit-self .card, .node:focus-visible .card { transform: none; }
+}
+@media print {
+  .rail, .tools, .zoomctl, .flowbar, .drawer { display: none !important; }
+  body { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<div class="errors" id="errors" role="alert"></div>
+<header class="topbar">
+  <button class="icon-btn rail-toggle" id="railToggle" aria-controls="rail" aria-expanded="false" title="Panels">&#9776;</button>
+  <div class="brand"><span class="title" id="docTitle"></span><span class="sub" id="docSub"></span></div>
+  <nav class="crumbs" id="crumbs" aria-label="Diagram level"></nav>
+  <div class="tools">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="search" type="search" placeholder="Search  ( / )" aria-label="Search objects" autocomplete="off">
+      <div class="results" id="results" role="listbox"></div>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="Toggle light or dark theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<div class="main">
+  <aside class="rail" id="rail" aria-label="Doc panels">
+    <h2>Level</h2>
+    <div class="level-card" id="levelCard"></div>
+    <h2>Flows</h2>
+    <div class="flow-list" id="flowList"></div>
+    <h2>Overlays</h2>
+    <div id="tagPanel"></div>
+    <h2>Legend</h2>
+    <div class="legend" id="legend"></div>
+    <div class="hint">
+      Hover to focus. Click to inspect. <kbd>Z</kbd>, double-click or the &#8981; badge to zoom in.
+      <kbd>Esc</kbd> or <kbd>Backspace</kbd> to zoom out. <kbd>/</kbd> to search. Arrow keys step through a flow.
+    </div>
+  </aside>
+  <section class="stage" id="stage" aria-label="Architecture diagram">
+    <div class="canvas-wrap" id="canvasWrap">
+      <svg class="canvas" id="canvas" role="group" aria-label="Diagram canvas">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--edge)"/></marker>
+          <marker id="arrowHot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--edge-hot)"/></marker>
+        </defs>
+        <g id="camera"><g class="scene" id="scene"></g></g>
+      </svg>
+    </div>
+    <div class="tip" id="tip" role="tooltip"></div>
+    <div class="zoomctl">
+      <button class="icon-btn" id="zoomIn" aria-label="Zoom canvas in">+</button>
+      <button class="icon-btn" id="zoomOut" aria-label="Zoom canvas out">&minus;</button>
+      <button class="icon-btn" id="zoomFit" aria-label="Fit diagram to screen" title="Fit">&#9635;</button>
+    </div>
+    <div class="flowbar" id="flowbar" aria-live="polite">
+      <div class="row">
+        <span class="fname" id="flowName"></span>
+        <button class="icon-btn" id="flowPrev" aria-label="Previous step">&#9664;</button>
+        <button class="icon-btn" id="flowPlay" aria-label="Play">&#9654; Play</button>
+        <button class="icon-btn" id="flowNext" aria-label="Next step">&#9654;&#9654;</button>
+        <button class="icon-btn" id="flowClose" aria-label="Close flow">&#10005;</button>
+      </div>
+      <div class="caption" id="flowCaption"></div>
+      <div class="steps" id="flowSteps"></div>
+    </div>
+  </section>
+  <aside class="drawer" id="drawer" aria-label="Object details"></aside>
+</div>
+
+<!-- ======================================================================
+     THE MODEL. Replace everything inside this script tag with your own
+     Strata model (see references/model-schema.md). Keep it valid JSON.
+     ====================================================================== -->
+<script id="strata-model" type="application/json">
+{
+  "meta": { "title": "Example System", "subtitle": "Strata Doc", "version": "0.1" },
+  "objects": [
+    { "id": "user", "name": "Customer", "type": "person", "description": "Uses the product." },
+    { "id": "sys", "name": "Example System", "type": "system", "description": "The system being documented." },
+    { "id": "web", "name": "Web App", "type": "app", "parent": "sys", "technology": "TypeScript" },
+    { "id": "db", "name": "Database", "type": "store", "parent": "sys", "technology": "PostgreSQL" }
+  ],
+  "connections": [
+    { "id": "c1", "from": "user", "to": "web", "label": "Uses", "technology": "HTTPS" },
+    { "id": "c2", "from": "web", "to": "db", "label": "Reads and writes", "technology": "SQL" }
+  ],
+  "flows": [
+    { "id": "f1", "name": "Sign in", "scope": "sys", "steps": [
+      { "connection": "c1", "text": "The customer opens the web app." },
+      { "connection": "c2", "text": "The app loads the customer's profile." }
+    ] }
+  ]
+}
+</script>
+
+<script>
+(() => {
+'use strict';
+/* ------------------------------------------------------------------ setup */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const CW = 270, CH = 185, NW = 210, NH = 118;           // grid cell and card size
+const TYPES = {
+  person:    { label: 'Person',     color: '--t-person',    rank: 0 },
+  system:    { label: 'System',     color: '--t-system',    rank: 1 },
+  app:       { label: 'App',        color: '--t-app',       rank: 1 },
+  component: { label: 'Component',  color: '--t-component', rank: 1 },
+  store:     { label: 'Store',      color: '--t-store',     rank: 2 }
+};
+const STATUS = {
+  live: { label: 'Live', color: '--s-live' }, future: { label: 'Future', color: '--s-future' },
+  deprecated: { label: 'Deprecated', color: '--s-deprecated' }, removed: { label: 'Removed', color: '--s-removed' }
+};
+const ICONS = {
+  person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7',
+  system: 'M3 5h18v12H3zM8 21h8M12 17v4',
+  app: 'M4 4h16v16H4zM4 9h16M8 6.5h.01M11 6.5h.01',
+  component: 'M7 3h10v18H7zM4 7h6M4 12h6M4 17h6',
+  store: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'
+};
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, text) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  return n;
+};
+const sv = (tag, attrs = {}, text) => {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  return n;
+};
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/* ------------------------------------------------------------------ model */
+let M;
+try { M = JSON.parse($('strata-model').textContent); }
+catch (e) { showErrors(['The model is not valid JSON: ' + e.message]); return; }
+M.meta = M.meta || {}; M.objects = M.objects || []; M.connections = M.connections || [];
+M.flows = M.flows || []; M.tags = M.tags || []; M.layout = M.layout || {};
+
+const byId = new Map(), kids = new Map(), conById = new Map(), tagById = new Map();
+const problems = [];
+for (const o of M.objects) {
+  if (!o.id) { problems.push('An object has no id: ' + JSON.stringify(o).slice(0, 80)); continue; }
+  if (byId.has(o.id)) problems.push('Duplicate object id "' + o.id + '".');
+  o.parent = o.parent || null; o.status = o.status || 'live'; o.tags = o.tags || []; o.links = o.links || [];
+  if (!TYPES[o.type]) { problems.push('Object "' + o.id + '" has unknown type "' + o.type + '" (use person, system, app, store or component).'); o.type = 'system'; }
+  if (!STATUS[o.status]) { problems.push('Object "' + o.id + '" has unknown status "' + o.status + '".'); o.status = 'live'; }
+  byId.set(o.id, o);
+}
+for (const o of byId.values()) {
+  if (o.parent && !byId.has(o.parent)) { problems.push('Object "' + o.id + '" has missing parent "' + o.parent + '".'); o.parent = null; }
+  if (!kids.has(o.parent)) kids.set(o.parent, []);
+  kids.get(o.parent).push(o.id);
+}
+for (const o of byId.values()) {           // cycle check
+  const seen = new Set([o.id]); let p = o.parent;
+  while (p) { if (seen.has(p)) { problems.push('Parent cycle at "' + o.id + '".'); o.parent = null; break; } seen.add(p); p = byId.get(p).parent; }
+}
+for (const t of M.tags) { if (!t.id) continue; tagById.set(t.id, t); }
+for (const o of byId.values()) for (const t of o.tags) if (!tagById.has(t)) problems.push('Object "' + o.id + '" uses undefined tag "' + t + '".');
+M.connections.forEach((c, i) => {
+  c.id = c.id || ('conn-' + i); c.status = c.status || 'live'; c.direction = c.direction || 'outgoing'; c.tags = c.tags || [];
+  if (conById.has(c.id)) problems.push('Duplicate connection id "' + c.id + '".');
+  if (!byId.has(c.from)) problems.push('Connection "' + c.id + '" starts at missing object "' + c.from + '".');
+  if (!byId.has(c.to)) problems.push('Connection "' + c.id + '" ends at missing object "' + c.to + '".');
+  if (c.via && !byId.has(c.via)) problems.push('Connection "' + c.id + '" goes via missing object "' + c.via + '".');
+  conById.set(c.id, c);
+});
+M.connections = M.connections.filter(c => byId.has(c.from) && byId.has(c.to) && c.from !== c.to);
+for (const f of M.flows) {
+  f.steps = (f.steps || []).filter((s, i) => {
+    if (s.connection) {
+      const c = conById.get(s.connection);
+      if (!c) { problems.push('Flow "' + f.name + '" step ' + (i + 1) + ' uses missing connection "' + s.connection + '".'); return false; }
+      s.from = s.from || (s.reverse ? c.to : c.from); s.to = s.to || (s.reverse ? c.from : c.to);
+    }
+    if (!byId.has(s.from) || !byId.has(s.to)) { problems.push('Flow "' + f.name + '" step ' + (i + 1) + ' needs valid from/to objects.'); return false; }
+    return true;
+  });
+  if (f.scope && !byId.has(f.scope)) { problems.push('Flow "' + f.name + '" has missing scope "' + f.scope + '".'); f.scope = null; }
+}
+if (problems.length) showErrors(problems);
+
+function showErrors(list) {
+  const box = $('errors'); box.textContent = '';
+  box.append(el('strong', {}, 'This Strata model has ' + list.length + ' problem' + (list.length > 1 ? 's' : '') + ':'));
+  const ul = el('ul'); list.slice(0, 12).forEach(p => ul.append(el('li', {}, p))); box.append(ul);
+  box.classList.add('show'); list.forEach(p => console.warn('[strata]', p));
+}
+
+/* ------------------------------------------------------------- hierarchy */
+const children = id => (kids.get(id || null) || []);
+const ancestors = id => { const a = []; let p = byId.get(id)?.parent; while (p) { a.push(p); p = byId.get(p).parent; } return a; };
+const isWithin = (id, scope) => scope == null || id === scope || ancestors(id).includes(scope);
+const chainOf = scope => scope == null ? [null] : [scope, ...ancestors(scope), null];
+function liftInner(id, scope) { let x = id; while (x && byId.get(x).parent !== scope) x = byId.get(x).parent; return x; }
+function liftOuter(id, scope) {
+  const chain = new Set(chainOf(scope)); let x = id;
+  while (x && !chain.has(byId.get(x).parent)) x = byId.get(x).parent;
+  return x;
+}
+const inScope = (id, scope) => scope == null || (id !== scope && ancestors(id).includes(scope));
+function lift(id, scope) { return inScope(id, scope) ? liftInner(id, scope) : liftOuter(id, scope); }
+function levelOf(scope) {
+  if (scope == null) return { lv: 'Level 1', nm: 'System context', p: 'People and software systems, and how they relate. Zoom into a system to see its apps and stores.' };
+  const t = byId.get(scope).type;
+  if (t === 'system') return { lv: 'Level 2', nm: 'Apps and stores', p: 'The deployable apps and data stores inside ' + byId.get(scope).name + ', plus the outside things they talk to.' };
+  if (t === 'app' || t === 'store') return { lv: 'Level 3', nm: 'Components', p: 'The main building blocks inside ' + byId.get(scope).name + '. Links on each component lead to code (Level 4).' };
+  return { lv: 'Level ' + (ancestors(scope).length + 2), nm: 'Inside ' + byId.get(scope).name, p: 'Objects nested inside ' + byId.get(scope).name + '.' };
+}
+
+/* -------------------------------------------------------------- state */
+const S = { scope: null, focus: null, selected: null, tags: new Set(), flow: null, step: 0, playing: false, cam: { x: 0, y: 0, k: 1 } };
+let view = null;   // current diagram: { nodes: Map(id -> {x,y,ext}), edges: [...] }
+
+/* -------------------------------------------------------------- diagram */
+function buildView(scope) {
+  const nodes = new Map();
+  const inner = children(scope).filter(id => byId.has(id));
+  const outer = new Set();
+  const edgeMap = new Map();
+  for (const c of M.connections) {
+    const fi = inScope(c.from, scope), ti = inScope(c.to, scope);
+    if (scope != null && !fi && !ti) continue;
+    const a = lift(c.from, scope), b = lift(c.to, scope);
+    if (!a || !b || a === b) continue;
+    if (!inScope(a, scope)) outer.add(a);
+    if (!inScope(b, scope)) outer.add(b);
+    const key = a < b ? a + '|' + b : b + '|' + a;
+    if (!edgeMap.has(key)) edgeMap.set(key, { key, a, b, conns: [], fwd: false, back: false });
+    const e = edgeMap.get(key);
+    e.conns.push(c);
+    if (c.direction === 'bidirectional') { e.fwd = e.back = true; }
+    else if (c.direction !== 'none') { if (a === e.a) e.fwd = true; else e.back = true; }
+  }
+  // layout
+  const L = M.layout[scope == null ? 'root' : scope] || {};
+  const place = (id, ext) => { if (L[id]) nodes.set(id, { x: L[id][0] * CW, y: L[id][1] * CH, ext }); };
+  inner.forEach(id => place(id, false));
+  outer.forEach(id => place(id, true));
+  const unplacedInner = inner.filter(id => !nodes.has(id));
+  if (unplacedInner.length) {
+    const rows = [[], [], []];
+    unplacedInner.forEach(id => rows[TYPES[byId.get(id).type].rank].push(id));
+    const used = rows.filter(r => r.length);
+    const placed = [...nodes.values()].filter(n => !n.ext);
+    const baseRow = placed.length ? Math.max(...placed.map(n => n.y / CH)) + 1 : 0;
+    const width = Math.max(...used.map(r => r.length));
+    used.forEach((r, ri) => r.forEach((id, ci) => nodes.set(id, { x: (ci + (width - r.length) / 2) * CW, y: (baseRow + ri) * CH, ext: false })));
+  }
+  const innerNodes = inner.map(id => nodes.get(id));
+  const minX = Math.min(...innerNodes.map(n => n.x), 0), maxX = Math.max(...innerNodes.map(n => n.x), 0);
+  const minY = Math.min(...innerNodes.map(n => n.y), 0), maxY = Math.max(...innerNodes.map(n => n.y), 0);
+  const ups = [], sides = [];
+  outer.forEach(id => { if (!nodes.has(id)) (byId.get(id).type === 'person' ? ups : sides).push(id); });
+  ups.forEach((id, i) => nodes.set(id, { x: minX + (i + ((maxX - minX) / CW + 1 - ups.length) / 2) * CW, y: minY - CH * 1.15, ext: true }));
+  sides.forEach((id, i) => nodes.set(id, { x: maxX + CW * 1.2, y: minY + i * CH, ext: true }));
+  const edges = [...edgeMap.values()].filter(e => nodes.has(e.a) && nodes.has(e.b));
+  return { scope, nodes, edges, inner, bounds: { minX, maxX, minY, maxY } };
+}
+
+function anchor(n, toward) {
+  const cx = n.x + NW / 2, cy = n.y + NH / 2, dx = toward.x + NW / 2 - cx, dy = toward.y + NH / 2 - cy;
+  if (Math.abs(dx) / NW > Math.abs(dy) / NH) return { x: cx + Math.sign(dx) * NW / 2, y: cy, nx: Math.sign(dx), ny: 0 };
+  return { x: cx, y: cy + Math.sign(dy || 1) * NH / 2, nx: 0, ny: Math.sign(dy || 1) };
+}
+function edgeGeom(e) {
+  const A = view.nodes.get(e.a), B = view.nodes.get(e.b);
+  const p = anchor(A, B), q = anchor(B, A);
+  const d = Math.max(40, Math.hypot(q.x - p.x, q.y - p.y) / 2.6);
+  const c1 = { x: p.x + p.nx * d, y: p.y + p.ny * d }, c2 = { x: q.x + q.nx * d, y: q.y + q.ny * d };
+  const mid = { x: .125 * p.x + .375 * c1.x + .375 * c2.x + .125 * q.x, y: .125 * p.y + .375 * c1.y + .375 * c2.y + .125 * q.y };
+  return { d: `M${p.x},${p.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${q.x},${q.y}`, mid };
+}
+function wrap(text, max, lines) {
+  const words = String(text || '').split(/\s+/); const out = []; let cur = '';
+  for (const w of words) {
+    if ((cur + ' ' + w).trim().length > max) { if (cur) out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim();
+    if (out.length === lines) break;
+  }
+  if (out.length < lines && cur) out.push(cur);
+  if (out.length === lines && words.join(' ').length > out.join(' ').length) out[lines - 1] = out[lines - 1].replace(/.{0,2}$/, '') + '…';
+  return out;
+}
+function iconPath(o) { return ICONS[o.type] || ICONS.system; }
+
+function render() {
+  view = buildView(S.scope);
+  const scene = $('scene'); scene.textContent = '';
+  const gB = sv('g', { class: 'boundary' }), gE = sv('g'), gN = sv('g'), gL = sv('g'), gO = sv('g', { id: 'overlay' });
+  scene.append(gB, gE, gN, gL, gO);
+  if (S.scope != null && view.inner.length) {
+    const b = view.bounds, pad = 34, so = byId.get(S.scope);
+    gB.append(sv('rect', { x: b.minX - pad, y: b.minY - pad - 18, width: b.maxX - b.minX + NW + pad * 2, height: b.maxY - b.minY + NH + pad * 2 + 18, rx: 16 }));
+    gB.append(sv('text', { x: b.minX - pad + 14, y: b.minY - pad + 4, class: 'bname' }, so.name));
+    gB.append(sv('text', { x: b.minX - pad + 14 + so.name.length * 7.6 + 10, y: b.minY - pad + 4 }, '[' + TYPES[so.type].label + ']'));
+  }
+  for (const e of view.edges) {
+    const g = edgeGeom(e);
+    const derived = e.conns.every(c => !(view.nodes.has(c.from) && view.nodes.has(c.to)));
+    const st = e.conns.every(c => c.status === 'future') ? ' st-future' : '';
+    const grp = sv('g', { class: 'edge' + (derived ? ' derived' : '') + st, 'data-key': e.key, tabindex: -1 });
+    grp.append(sv('path', { class: 'hit', d: g.d }));
+    const line = sv('path', { class: 'line', d: g.d });
+    if (e.fwd) line.setAttribute('marker-end', 'url(#arrow)');
+    if (e.back) line.setAttribute('marker-start', 'url(#arrow)');
+    grp.append(line);
+    const c0 = e.conns[0];
+    const label = (c0.label || '') + (e.conns.length > 1 ? `  +${e.conns.length - 1}` : '');
+    if (label.trim()) {
+      const lg = sv('g', { class: 'edge edge-label' + st, 'data-key': e.key }); lg._edge = e; gL.append(lg);
+      const tech = c0.technology ? '[' + c0.technology + ']' : '';
+      const w = Math.max(label.length * 6.1, tech.length * 5.6) + 14;
+      lg.append(sv('rect', { class: 'lbl-bg', x: g.mid.x - w / 2, y: g.mid.y - (tech ? 15 : 10), width: w, height: tech ? 30 : 20, rx: 6 }));
+      lg.append(sv('text', { class: 'lbl', x: g.mid.x, y: g.mid.y + (tech ? -2 : 4), 'text-anchor': 'middle' }, label));
+      if (tech) lg.append(sv('text', { class: 'lbl-tech', x: g.mid.x, y: g.mid.y + 11, 'text-anchor': 'middle' }, tech));
+    }
+    grp._edge = e; grp._geom = g;
+    gE.append(grp);
+  }
+  for (const [id, n] of view.nodes) {
+    const o = byId.get(id);
+    const isExt = n.ext || o.external;
+    const color = isExt ? '--t-external' : TYPES[o.type].color;
+    const g = sv('g', { class: `node st-${o.status}` + (isExt ? ' ext' : ''), transform: `translate(${n.x},${n.y})`, tabindex: 0, role: 'button', 'data-id': id,
+      'aria-label': `${o.name}, ${TYPES[o.type].label}${n.ext ? ', outside this view' : o.external ? ', external' : ''}. ${o.description || ''}` });
+    const card = sv('g', { class: 'card' });
+    card.append(sv('rect', { class: 'ring', x: -5, y: -5, width: NW + 10, height: NH + 10, rx: 15 }));
+    card.append(sv('rect', { class: 'body', width: NW, height: NH, rx: 11 }));
+    card.append(sv('rect', { class: 'stripe', width: 4, height: NH - 22, x: 0, y: 11, rx: 2, fill: `var(${color})` }));
+    const ib = sv('g', { transform: 'translate(14,13)' });
+    ib.append(sv('rect', { width: 26, height: 26, rx: 7, fill: `var(${color})`, opacity: .18 }));
+    ib.append(sv('path', { d: isExt ? ICONS.external : iconPath(o), transform: 'translate(4,4) scale(.75)', fill: 'none', stroke: `var(${color})`, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    card.append(ib);
+    const kindTxt = (isExt ? 'External ' : '') + TYPES[o.type].label + (o.status !== 'live' ? ' · ' + STATUS[o.status].label : '');
+    card.append(sv('text', { class: 'kind', x: 48, y: 23 }, kindTxt));
+    card.append(sv('text', { class: 'name', x: 48, y: 39 }, wrap(o.name, 19, 1)[0] || ''));
+    const desc = wrap(o.technology ? `[${o.technology}] ${o.description || ''}` : o.description, 31, 3);
+    desc.forEach((line, i) => card.append(sv('text', { class: 'desc', x: 14, y: 60 + i * 14 }, line)));
+    // tag dots
+    o.tags.slice(0, 5).forEach((t, i) => { const tg = tagById.get(t); if (tg) card.append(sv('circle', { cx: NW - 12 - i * 11, cy: 16, r: 4, fill: tg.color || 'var(--muted)' })); });
+    // zoom badge
+    const nk = children(id).length;
+    if (nk) {
+      const zb = sv('g', { class: 'zoom-badge', transform: `translate(${NW - 46},${NH - 22})`, 'data-zoom': id });
+      zb.append(sv('rect', { width: 38, height: 16, rx: 8 }));
+      zb.append(sv('circle', { cx: 10, cy: 7.5, r: 3.6, fill: 'none', stroke: 'var(--text-2)', 'stroke-width': 1.5 }));
+      zb.append(sv('path', { d: 'M12.6,10.2 L15,12.6' }));
+      zb.append(sv('text', { x: 20, y: 11.5 }, String(nk)));
+      const t = sv('title', {}, `Zoom into ${o.name} (${nk} inside)`); zb.append(t);
+      card.append(zb);
+    }
+    g.append(card);
+    gN.append(g);
+  }
+  renderChrome();
+  applyHighlight();
+}
+
+/* ----------------------------------------------------------- highlight */
+function applyHighlight() {
+  const scene = $('scene');
+  const nodeEls = scene.querySelectorAll('.node'), edgeEls = scene.querySelectorAll('.edge');
+  const lines = [...edgeEls].filter(g => g.querySelector('.line'));
+  const labelOf = key => scene.querySelector(`.edge-label[data-key="${CSS.escape(key)}"]`);
+  nodeEls.forEach(n => n.classList.remove('lit', 'lit-self', 'selected'));
+  edgeEls.forEach(e => { e.classList.remove('lit', 'hot', 'rev'); const l = e.querySelector('.line'); swapMarkers(l, false); });
+  $('overlay').textContent = '';
+  let dim = false;
+  const litNode = id => scene.querySelector(`.node[data-id="${CSS.escape(id)}"]`)?.classList.add('lit');
+  const hotEdge = (ge, rev) => { ge.classList.add('lit', 'hot'); if (rev) ge.classList.add('rev'); swapMarkers(ge.querySelector('.line'), true); labelOf(ge._edge.key)?.classList.add('lit', 'hot'); };
+  if (S.flow) {
+    dim = true;
+    const st = S.flow.steps[S.step];
+    if (st) {
+      const a = lift(st.from, S.scope), b = lift(st.to, S.scope);
+      [a, b].forEach(x => x && litNode(x));
+      [a, b].forEach(x => x && scene.querySelector(`.node[data-id="${CSS.escape(x)}"]`)?.classList.add('lit-self'));
+      const ge = lines.find(g => (g._edge.a === a && g._edge.b === b) || (g._edge.a === b && g._edge.b === a));
+      let pathEl, reverse = false;
+      if (ge && a !== b) { hotEdge(ge, ge._edge.a !== a); pathEl = ge.querySelector('.line'); reverse = ge._edge.a !== a; }
+      else if (a && b && a !== b && view.nodes.has(a) && view.nodes.has(b)) {
+        const g = edgeGeom({ a, b });
+        pathEl = sv('path', { d: g.d, class: 'line', fill: 'none', stroke: 'var(--edge-hot)', 'stroke-width': 2.2, 'stroke-dasharray': '7 6', 'marker-end': 'url(#arrowHot)' });
+        $('overlay').append(pathEl);
+      }
+      if (pathEl) { animateDot(pathEl, reverse); stepBadge(pathEl, S.step + 1); }
+      else if (a) { const n = view.nodes.get(a); if (n) stepBadgeAt(n.x + NW - 4, n.y + 4, S.step + 1); }
+    }
+  } else {
+    const fid = S.focus || S.selected;
+    if (fid && view.nodes.has(fid)) {
+      dim = true; litNode(fid);
+      scene.querySelector(`.node[data-id="${CSS.escape(fid)}"]`)?.classList.add('lit-self');
+      lines.forEach(ge => { const e = ge._edge; if (e.a === fid || e.b === fid) { hotEdge(ge, e.b === fid && !e.fwd); litNode(e.a); litNode(e.b); } });
+    } else if (S.focusEdge) {
+      const ge = lines.find(g => g._edge.key === S.focusEdge);
+      if (ge) { dim = true; hotEdge(ge, !ge._edge.fwd && ge._edge.back); litNode(ge._edge.a); litNode(ge._edge.b); }
+    } else if (S.tags.size) {
+      dim = true;
+      for (const id of view.nodes.keys()) {
+        const o = byId.get(id);
+        if (o.tags.some(t => S.tags.has(t)) || S.tags.has('status:' + o.status)) litNode(id);
+      }
+    }
+  }
+  if (S.selected) scene.querySelector(`.node[data-id="${CSS.escape(S.selected)}"]`)?.classList.add('selected');
+  scene.classList.toggle('dimmed', dim);
+}
+function swapMarkers(line, hot) {
+  if (!line) return;
+  ['marker-end', 'marker-start'].forEach(m => { if (line.hasAttribute(m)) line.setAttribute(m, hot ? 'url(#arrowHot)' : 'url(#arrow)'); });
+}
+let dotRaf = 0;
+function animateDot(pathEl, reverse) {
+  cancelAnimationFrame(dotRaf);
+  const len = pathEl.getTotalLength(); if (!len) return;
+  const dot = sv('circle', { r: 6, class: 'flowdot' }); $('overlay').append(dot);
+  if (reduceMotion) { const p = pathEl.getPointAtLength(reverse ? len * .35 : len * .65); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); return; }
+  const dur = Math.min(1600, 500 + len * 2); let t0 = null;
+  const tick = ts => {
+    if (!dot.isConnected) return;
+    t0 = t0 ?? ts; const k = ((ts - t0) % (dur + 350)) / dur; const kk = Math.min(1, k);
+    const p = pathEl.getPointAtLength((reverse ? 1 - kk : kk) * len);
+    dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); dot.setAttribute('opacity', k > 1 ? 0 : 1);
+    dotRaf = requestAnimationFrame(tick);
+  };
+  dotRaf = requestAnimationFrame(tick);
+}
+function stepBadge(pathEl, n) { const p = pathEl.getPointAtLength(pathEl.getTotalLength() * .22); stepBadgeAt(p.x, p.y - 18, n); }
+function stepBadgeAt(x, y, n) {
+  const g = sv('g', { class: 'stepno', transform: `translate(${x},${y})` });
+  g.append(sv('circle', { r: 11 })); g.append(sv('text', { 'text-anchor': 'middle', y: 4 }, String(n)));
+  $('overlay').append(g);
+}
+
+/* ------------------------------------------------------------- camera */
+function setCam(c, animate) {
+  S.cam = c;
+  const cam = $('camera');
+  if (animate && !reduceMotion) { cam.style.transition = 'transform .3s ease'; setTimeout(() => cam.style.transition = '', 320); }
+  cam.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.k})`;
+}
+function fit(animate) {
+  const scene = $('scene'), box = scene.getBBox(), st = $('stage').getBoundingClientRect();
+  if (!box.width) return setCam({ x: st.width / 2, y: st.height / 2, k: 1 }, animate);
+  const bottomPad = S.flow ? 150 : 40;
+  const k = Math.min(1.15, Math.max(.25, Math.min((st.width - 80) / box.width, (st.height - 60 - bottomPad) / box.height)));
+  setCam({ k, x: (st.width - box.width * k) / 2 - box.x * k, y: (st.height - bottomPad + 20 - box.height * k) / 2 - box.y * k }, animate);
+}
+function centerOn(id) {
+  const n = view.nodes.get(id); if (!n) return;
+  const st = $('stage').getBoundingClientRect(), k = Math.max(S.cam.k, .8);
+  setCam({ k, x: st.width / 2 - (n.x + NW / 2) * k, y: st.height / 2 - (n.y + NH / 2) * k }, true);
+}
+function ensureVisible(id) {
+  const n = view.nodes.get(id); if (!n) return;
+  const st = $('stage').getBoundingClientRect(), k = S.cam.k, dr = $('drawer').getBoundingClientRect();
+  const sheet = innerWidth <= 900 && $('drawer').classList.contains('open');
+  const H = sheet ? Math.max(120, dr.top - st.top) : st.height;
+  const x0 = S.cam.x + n.x * k, x1 = x0 + NW * k, y0 = S.cam.y + n.y * k, y1 = y0 + NH * k;
+  let dx = 0, dy = 0;
+  if (x1 > st.width - 24) dx = st.width - 24 - x1; if (x0 + dx < 24) dx = 24 - x0;
+  if (y1 > H - 16) dy = H - 16 - y1; if (y0 + dy < 16) dy = 16 - y0;
+  if (dx || dy) setCam({ ...S.cam, x: S.cam.x + dx, y: S.cam.y + dy }, true);
+}
+function zoomBy(f, cx, cy) {
+  const st = $('stage').getBoundingClientRect(); cx = cx ?? st.width / 2; cy = cy ?? st.height / 2;
+  const k = Math.min(3, Math.max(.2, S.cam.k * f)), r = k / S.cam.k;
+  setCam({ k, x: cx - (cx - S.cam.x) * r, y: cy - (cy - S.cam.y) * r });
+}
+
+/* --------------------------------------------------------- navigation */
+let navBusy = false;
+function screenPointOf(id) {
+  const n = view?.nodes.get(id); if (!n) return null;
+  return { x: S.cam.x + (n.x + NW / 2) * S.cam.k, y: S.cam.y + (n.y + NH / 2) * S.cam.k };
+}
+function navigate(scope, opts = {}) {
+  if (scope != null && !byId.has(scope)) scope = null;
+  if (scope === S.scope && !opts.force) { if (opts.select) selectObj(opts.select, true); return; }
+  const deeper = scope != null && (S.scope == null || ancestors(scope).includes(S.scope));
+  const origin = deeper ? screenPointOf(liftInner(scope, S.scope) || scope) : screenPointOf(S.scope && lift(S.scope, scope));
+  const wrapEl = $('canvasWrap');
+  const swap = () => {
+    S.scope = scope; S.focus = null; S.focusEdge = null; hideTip();
+    if (!opts.keepFlow && S.flow && (S.flow.scope || null) !== scope) stopFlow(false);
+    if (!opts.select) closeDrawer(false);
+    render(); fit(false);
+    if (opts.select) selectObj(opts.select, true);
+    if (!opts.fromHash) { const h = scope == null ? '#/' : '#/' + encodeURIComponent(scope); if (location.hash !== h) history.pushState(null, '', h); }
+  };
+  if (reduceMotion || navBusy || !view) return swap();
+  navBusy = true;
+  const st = $('stage').getBoundingClientRect();
+  const o = origin || { x: st.width / 2, y: st.height / 2 };
+  wrapEl.style.transformOrigin = `${o.x}px ${o.y}px`;
+  wrapEl.classList.add('anim');
+  wrapEl.style.transform = `scale(${deeper ? 2.2 : .55})`; wrapEl.style.opacity = '0';
+  setTimeout(() => {
+    swap();
+    wrapEl.classList.remove('anim');
+    wrapEl.style.transformOrigin = '50% 50%';
+    wrapEl.style.transform = `scale(${deeper ? .82 : 1.25})`;
+    void wrapEl.offsetWidth;
+    wrapEl.classList.add('anim'); wrapEl.style.transform = 'none'; wrapEl.style.opacity = '1';
+    setTimeout(() => { wrapEl.classList.remove('anim'); navBusy = false; }, 280);
+  }, 240);
+}
+function zoomInto(id) { if (children(id).length) navigate(id); }
+function zoomOut() { if (S.scope != null) navigate(byId.get(S.scope).parent); }
+function goTo(id) {  // show an object in its home diagram and select it
+  const home = byId.get(id).parent;
+  if (home === S.scope || (view && view.nodes.has(id) && !inScope(id, S.scope) && false)) selectObj(id, true);
+  else navigate(home, { select: id });
+}
+
+/* -------------------------------------------------------------- chrome */
+function renderChrome() {
+  $('docTitle').textContent = M.meta.title || 'Strata Doc';
+  $('docSub').textContent = [M.meta.subtitle || 'Strata Doc', M.meta.version && 'v' + M.meta.version, M.meta.updated].filter(Boolean).join(' · ');
+  document.title = (M.meta.title || 'Strata Doc') + ' · Strata Doc';
+  const cr = $('crumbs'); cr.textContent = '';
+  if (S.scope != null) { const b = el('button', { class: 'back', 'aria-label': 'Zoom out one level' }, '← Back'); b.onclick = zoomOut; cr.append(b); }
+  const chain = chainOf(S.scope).reverse();
+  chain.forEach((id, i) => {
+    if (i) cr.append(el('span', { class: 'sep', 'aria-hidden': 'true' }, '›'));
+    const b = el('button', { 'aria-current': i === chain.length - 1 ? 'page' : null }, id == null ? (M.meta.rootLabel || 'Context') : byId.get(id).name);
+    b.onclick = () => navigate(id); cr.append(b);
+  });
+  const lv = levelOf(S.scope), lc = $('levelCard'); lc.textContent = '';
+  lc.append(el('div', { class: 'lv' }, lv.lv), el('div', { class: 'nm' }, lv.nm), el('p', {}, lv.p));
+  renderFlows();
+}
+function renderFlows() {
+  const fl = $('flowList'); fl.textContent = '';
+  if (!M.flows.length) fl.append(el('div', { class: 'hint' }, 'No flows in this doc.'));
+  M.flows.forEach(f => {
+    const b = el('button', { 'aria-pressed': String(S.flow === f) });
+    b.append(el('span', {}, f.name), el('small', {}, `${f.steps.length} steps · ${f.scope ? byId.get(f.scope).name : (M.meta.rootLabel || 'Context')}`));
+    b.onclick = () => (S.flow === f ? stopFlow(true) : startFlow(f));
+    fl.append(b);
+  });
+}
+function renderTagPanel() {
+  const tp = $('tagPanel'); tp.textContent = '';
+  const groups = new Map();
+  M.tags.forEach(t => { const g = t.group || 'Tags'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push({ id: t.id, label: t.label || t.id, color: t.color }); });
+  const usedStatus = [...new Set(M.objects.map(o => o.status))];
+  if (usedStatus.length > 1) groups.set('Status', usedStatus.map(s => ({ id: 'status:' + s, label: STATUS[s].label, color: `var(${STATUS[s].color})` })));
+  if (!groups.size) tp.append(el('div', { class: 'hint' }, 'No tags in this doc.'));
+  for (const [g, list] of groups) {
+    const wrapG = el('div', { class: 'tag-group' }); wrapG.append(el('span', {}, g));
+    const chips = el('div', { class: 'chips' });
+    list.forEach(t => {
+      const c = el('button', { class: 'chip', 'aria-pressed': String(S.tags.has(t.id)) });
+      const dot = el('i'); dot.style.background = t.color || 'var(--muted)'; c.append(dot, document.createTextNode(t.label));
+      c.onclick = () => { S.tags.has(t.id) ? S.tags.delete(t.id) : S.tags.add(t.id); c.setAttribute('aria-pressed', String(S.tags.has(t.id))); applyHighlight(); };
+      chips.append(c);
+    });
+    wrapG.append(chips); tp.append(wrapG);
+  }
+}
+function renderLegend() {
+  const lg = $('legend'); lg.textContent = '';
+  const used = new Set(M.objects.map(o => o.type));
+  Object.entries(TYPES).forEach(([k, t]) => { if (!used.has(k)) return; const s = el('span'); const i = el('i'); i.style.background = `var(${t.color})`; s.append(i, document.createTextNode(t.label)); lg.append(s); });
+  const s = el('span'); const i = el('i'); i.style.background = 'var(--t-external)'; s.append(i, document.createTextNode('External / outside view')); lg.append(s);
+}
+
+/* -------------------------------------------------------------- drawer */
+function para(text) {   // tiny markdown: paragraphs and `code`
+  const frag = document.createDocumentFragment();
+  String(text || '').split(/\n\s*\n/).forEach(pt => {
+    const p = el('p');
+    pt.split(/(`[^`]+`)/).forEach(part => p.append(part.startsWith('`') && part.endsWith('`') && part.length > 1 ? el('code', {}, part.slice(1, -1)) : document.createTextNode(part)));
+    frag.append(p);
+  });
+  return frag;
+}
+function safeUrl(u) { try { const x = new URL(u, location.href); return ['http:', 'https:', 'mailto:'].includes(x.protocol) ? x.href : null; } catch { return null; } }
+function selectObj(id, center) {
+  S.selected = id; S.focus = null;
+  openDrawer(id); applyHighlight();
+  if (!center) ensureVisible(id);
+  if (center) { centerOn(id); const n = $('scene').querySelector(`.node[data-id="${CSS.escape(id)}"]`); if (n) { n.classList.remove('pulse'); void n.getBBox(); n.classList.add('pulse'); } }
+}
+function openDrawer(id) {
+  const o = byId.get(id), d = $('drawer'); d.textContent = '';
+  const color = TYPES[o.type].color;
+  const hd = el('header'); const ico = el('div', { class: 'ico' }); ico.style.background = `var(${color})`;
+  const isv = sv('svg', { viewBox: '0 0 24 24' }); isv.append(sv('path', { d: iconPath(o), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); ico.append(isv);
+  const tt = el('div'); tt.append(el('div', { class: 'kind' }, `${TYPES[o.type].label}${o.external ? ' · external' : ''}`), el('h3', {}, o.name));
+  const st = el('span', { class: 'pill' }, STATUS[o.status].label); st.style.color = `var(${STATUS[o.status].color})`; tt.append(st);
+  const cl = el('button', { class: 'icon-btn close', 'aria-label': 'Close details' }, '✕'); cl.onclick = () => closeDrawer(true);
+  hd.append(ico, tt, cl); d.append(hd);
+  const sec = (title, ...nodes) => { const s = el('section'); s.append(el('h4', {}, title), ...nodes); d.append(s); };
+  if (o.description || o.detail) sec('About', para([o.description, o.detail].filter(Boolean).join('\n\n')));
+  const dl = el('dl');
+  const row = (k, v) => { if (!v) return; dl.append(el('dt', {}, k)); const dd = el('dd'); typeof v === 'string' ? dd.textContent = v : dd.append(v); dl.append(dd); };
+  row('Technology', o.technology); row('Owner', o.owner);
+  if (o.parent) { const b = el('button', { class: 'link-btn' }, byId.get(o.parent).name); b.onclick = () => goTo(o.parent); row('Part of', b); }
+  if (o.tags.length) { const c = el('div', { class: 'chips' }); o.tags.forEach(t => { const tg = tagById.get(t); const ch = el('span', { class: 'chip' }); const i = el('i'); i.style.background = tg?.color || 'var(--muted)'; ch.append(i, document.createTextNode(tg?.label || t)); c.append(ch); }); row('Tags', c); }
+  if (dl.childNodes.length) sec('Details', dl);
+  const ks = children(id);
+  if (ks.length) {
+    const ul = el('ul'); ks.forEach(k => { const li = el('li'); const b = el('button', { class: 'link-btn' }, byId.get(k).name + ' · ' + TYPES[byId.get(k).type].label); b.onclick = () => goTo(k); li.append(b); ul.append(li); });
+    const zb = el('button', { class: 'primary-btn', style: 'margin-top:8px' }, `Zoom into ${o.name} →`); zb.onclick = () => zoomInto(id);
+    sec(`Contains ${ks.length}`, ul, zb);
+  }
+  const outC = M.connections.filter(c => c.from === id), inC = M.connections.filter(c => c.to === id);
+  const connList = (list, dir) => {
+    const ul = el('ul', { class: 'conn' });
+    list.forEach(c => {
+      const other = byId.get(dir === 'out' ? c.to : c.from);
+      const li = el('li'); const b = el('button', { class: 'link-btn' }, (dir === 'out' ? '→ ' : '← ') + other.name); b.onclick = () => goTo(other.id);
+      li.append(b, el('small', {}, [c.label, c.technology && '[' + c.technology + ']', c.via && 'via ' + (byId.get(c.via)?.name || c.via)].filter(Boolean).join(' · ')));
+      ul.append(li);
+    });
+    return ul;
+  };
+  if (outC.length) sec('Outgoing', connList(outC, 'out'));
+  if (inC.length) sec('Incoming', connList(inC, 'in'));
+  const links = o.links.map(l => ({ ...l, href: safeUrl(l.url) })).filter(l => l.href);
+  if (links.length) { const ul = el('ul'); links.forEach(l => { const li = el('li'); li.append(el('a', { href: l.href, target: '_blank', rel: 'noopener noreferrer' }, l.label || l.url)); ul.append(li); }); sec('Links', ul); }
+  const inFlows = M.flows.filter(f => f.steps.some(s => s.from === id || s.to === id));
+  if (inFlows.length) { const ul = el('ul'); inFlows.forEach(f => { const li = el('li'); const b = el('button', { class: 'link-btn' }, '▶ ' + f.name); b.onclick = () => startFlow(f); li.append(b); ul.append(li); }); sec('Appears in flows', ul); }
+  d.classList.add('open');
+}
+function closeDrawer(rehighlight) { $('drawer').classList.remove('open'); S.selected = null; if (rehighlight) applyHighlight(); }
+
+/* --------------------------------------------------------------- flows */
+let playTimer = 0;
+function startFlow(f) {
+  S.flow = f; S.step = 0; S.focus = null; S.selected = null; closeDrawer(false);
+  $('flowbar').classList.add('open'); $('flowName').textContent = f.name;
+  const steps = $('flowSteps'); steps.textContent = '';
+  f.steps.forEach((s, i) => { const b = el('button', { 'aria-label': `Step ${i + 1}` }, String(i + 1)); b.onclick = () => { pause(); showStep(i); }; steps.append(b); });
+  const target = f.scope || null;
+  if (target !== S.scope) navigate(target, { keepFlow: true }); else { renderFlows(); fit(true); }
+  setTimeout(() => showStep(0), target !== S.scope && !reduceMotion ? 520 : 0);
+  renderFlows();
+}
+function showStep(i) {
+  if (!S.flow) return;
+  S.step = Math.max(0, Math.min(S.flow.steps.length - 1, i));
+  const s = S.flow.steps[S.step];
+  $('flowCaption').textContent = `${S.step + 1}. ${s.text || (byId.get(s.from).name + ' → ' + byId.get(s.to).name)}`;
+  [...$('flowSteps').children].forEach((b, k) => { b.toggleAttribute('aria-current', k === S.step); if (k === S.step) b.setAttribute('aria-current', 'step'); b.classList.toggle('done', k < S.step); });
+  applyHighlight();
+}
+function stopFlow(rerender) { pause(); cancelAnimationFrame(dotRaf); S.flow = null; $('flowbar').classList.remove('open'); if (rerender) { renderFlows(); applyHighlight(); } }
+function play() {
+  if (!S.flow) return;
+  if (S.step >= S.flow.steps.length - 1) showStep(0);
+  S.playing = true; $('flowPlay').textContent = '❚❚ Pause';
+  clearInterval(playTimer);
+  playTimer = setInterval(() => { if (!S.flow || S.step >= S.flow.steps.length - 1) return pause(); showStep(S.step + 1); }, 2600);
+}
+function pause() { S.playing = false; clearInterval(playTimer); $('flowPlay').textContent = '▶ Play'; }
+$('flowPlay').onclick = () => (S.playing ? pause() : play());
+$('flowPrev').onclick = () => { pause(); showStep(S.step - 1); };
+$('flowNext').onclick = () => { pause(); showStep(S.step + 1); };
+$('flowClose').onclick = () => stopFlow(true);
+
+/* ------------------------------------------------------------- tooltip */
+const tip = $('tip');
+function showTip(nodes, clientX, clientY) {
+  tip.textContent = ''; tip.append(...nodes);
+  const st = $('stage').getBoundingClientRect();
+  let x = clientX - st.left + 14, y = clientY - st.top + 14;
+  tip.classList.add('show');
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > st.width - 8) x = clientX - st.left - r.width - 14;
+  if (y + r.height > st.height - 8) y = clientY - st.top - r.height - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.classList.remove('show'); }
+function edgeTip(e) {
+  const A = byId.get(e.a), B = byId.get(e.b);
+  const out = [];
+  const head = el('div'); head.append(el('b', {}, A.name), document.createTextNode(e.fwd && e.back ? ' ⇄ ' : e.back ? ' ← ' : e.fwd ? ' → ' : ' — '), el('b', {}, B.name)); out.push(head);
+  const ul = el('ul');
+  e.conns.forEach(c => {
+    const li = el('li');
+    li.append(document.createTextNode(c.label || 'Connection'));
+    const meta = [c.technology, c.via && 'via ' + (byId.get(c.via)?.name || c.via), c.status !== 'live' && STATUS[c.status]?.label].filter(Boolean).join(' · ');
+    if (meta) li.append(el('span', { class: 'muted' }, ' · ' + meta));
+    if (!(c.from === e.a || c.from === e.b) || !(c.to === e.a || c.to === e.b)) li.append(el('div', { class: 'muted' }, `${byId.get(c.from).name} → ${byId.get(c.to).name}`));
+    ul.append(li);
+  });
+  out.push(ul);
+  return out;
+}
+
+/* -------------------------------------------------------------- events */
+const scene = $('scene'), stage = $('stage');
+const nodeOf = t => t.closest?.('.node'), edgeOf = t => t.closest?.('.edge');
+let touchMode = false;
+stage.addEventListener('pointerdown', ev => { touchMode = ev.pointerType === 'touch'; }, true);
+scene.addEventListener('pointerover', ev => {
+  if (touchMode || S.flow) return;
+  const n = nodeOf(ev.target), e = edgeOf(ev.target);
+  if (n) { S.focus = n.dataset.id; S.focusEdge = null; applyHighlight(); }
+  else if (e) { S.focusEdge = e._edge.key; S.focus = null; applyHighlight(); }
+});
+scene.addEventListener('pointermove', ev => {
+  if (touchMode) return;
+  const e = edgeOf(ev.target);
+  if (e) showTip(edgeTip(e._edge), ev.clientX, ev.clientY);
+  else if (nodeOf(ev.target) && ev.target.closest('.zoom-badge')) { const id = nodeOf(ev.target).dataset.id; showTip([el('div', {}, `Zoom into ${byId.get(id).name}`)], ev.clientX, ev.clientY); }
+  else hideTip();
+});
+scene.addEventListener('pointerout', ev => {
+  if (touchMode) return;
+  const to = ev.relatedTarget;
+  if (to && (nodeOf(to) || edgeOf(to)) && scene.contains(to)) return;
+  S.focus = null; S.focusEdge = null; hideTip(); if (!S.flow) applyHighlight();
+});
+let lastClick = { id: null, t: 0 }, clickTimer = 0;
+scene.addEventListener('click', ev => {
+  if (dragMoved) return;
+  const zb = ev.target.closest('.zoom-badge');
+  if (zb) { ev.stopPropagation(); return zoomInto(zb.dataset.zoom); }
+  const n = nodeOf(ev.target), e = edgeOf(ev.target);
+  if (n) {
+    const id = n.dataset.id, now = Date.now();
+    clearTimeout(clickTimer);
+    if (lastClick.id === id && now - lastClick.t < 350) { lastClick = { id: null, t: 0 }; return zoomInto(id); }
+    lastClick = { id, t: now };
+    if (S.flow) stopFlow(true);
+    if (S.selected === id && $('drawer').classList.contains('open') && !touchMode) return closeDrawer(true);
+    S.selected = id; applyHighlight();               // instant feedback; drawer waits out a possible double-click
+    clickTimer = setTimeout(() => { if (S.selected === id) selectObj(id, false); }, 240);
+  } else if (e && touchMode) {
+    const r = ev.target.getBoundingClientRect(); S.focusEdge = e._edge.key; applyHighlight(); showTip(edgeTip(e._edge), ev.clientX || r.x, ev.clientY || r.y);
+  }
+});
+scene.addEventListener('keydown', ev => {
+  const n = nodeOf(ev.target); if (!n) return;
+  if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.shiftKey ? zoomInto(n.dataset.id) : selectObj(n.dataset.id, false); }
+  if (ev.key === 'z' || ev.key === 'Z') { ev.preventDefault(); zoomInto(n.dataset.id); }
+});
+scene.addEventListener('focusin', ev => { const n = nodeOf(ev.target); if (n && !S.flow) { S.focus = n.dataset.id; applyHighlight(); } });
+scene.addEventListener('focusout', () => { S.focus = null; if (!S.flow) applyHighlight(); });
+
+// pan & zoom
+let drag = null, dragMoved = false;
+stage.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0 || ev.target.closest('.flowbar, .zoomctl, .tip')) return;
+  drag = { x: ev.clientX, y: ev.clientY, cx: S.cam.x, cy: S.cam.y, id: ev.pointerId }; dragMoved = false;
+});
+window.addEventListener('pointermove', ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (!dragMoved && Math.hypot(dx, dy) < 5) return;
+  if (!dragMoved) { dragMoved = true; stage.classList.add('panning'); try { stage.setPointerCapture(ev.pointerId); } catch {} }
+  setCam({ ...S.cam, x: drag.cx + dx, y: drag.cy + dy });
+});
+window.addEventListener('pointerup', ev => {
+  if (!drag) return;
+  const wasBg = !dragMoved && !nodeOf(ev.target) && !edgeOf(ev.target) && stage.contains(ev.target) && !ev.target.closest('.flowbar, .zoomctl');
+  drag = null; stage.classList.remove('panning');
+  if (wasBg) { if (S.selected) closeDrawer(true); if (touchMode) { S.focusEdge = null; hideTip(); applyHighlight(); } }
+  setTimeout(() => { dragMoved = false; }, 0);
+});
+stage.addEventListener('wheel', ev => {
+  ev.preventDefault(); const r = stage.getBoundingClientRect();
+  zoomBy(Math.exp(-ev.deltaY * (ev.ctrlKey ? .01 : .0015)), ev.clientX - r.left, ev.clientY - r.top);
+}, { passive: false });
+stage.addEventListener('dblclick', ev => { if (!nodeOf(ev.target)) fit(true); });
+$('zoomIn').onclick = () => zoomBy(1.25); $('zoomOut').onclick = () => zoomBy(.8); $('zoomFit').onclick = () => fit(true);
+
+// keyboard
+document.addEventListener('keydown', ev => {
+  const typing = ev.target.matches('input, textarea');
+  if (ev.key === '/' && !typing) { ev.preventDefault(); $('search').focus(); return; }
+  if ((ev.key === 'k' || ev.key === 'K') && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); $('search').focus(); return; }
+  if (typing) return;
+  if (S.flow && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')) { pause(); showStep(S.step + (ev.key === 'ArrowRight' ? 1 : -1)); return; }
+  if (S.flow && ev.key === ' ' && !nodeOf(ev.target)) { ev.preventDefault(); S.playing ? pause() : play(); return; }
+  if (ev.key === 'Escape') { if (S.flow) return stopFlow(true); if (S.selected) return closeDrawer(true); return zoomOut(); }
+  if (ev.key === 'Backspace') { ev.preventDefault(); zoomOut(); }
+  if (ev.key === 'f' || ev.key === 'F') fit(true);
+});
+
+// search
+const sIn = $('search'), sRes = $('results'); let sIdx = 0, sHits = [];
+function pathName(o) { return [...ancestors(o.id)].reverse().map(a => byId.get(a).name).join(' › ') || (M.meta.rootLabel || 'Context'); }
+sIn.addEventListener('input', () => {
+  const q = sIn.value.trim().toLowerCase(); sRes.textContent = ''; sIdx = 0;
+  if (!q) { sRes.classList.remove('open'); return; }
+  sHits = M.objects.filter(o => [o.name, o.technology, o.description, ...(o.tags || [])].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q))).slice(0, 12);
+  if (!sHits.length) sRes.append(el('div', { class: 'hint', style: 'padding:6px 9px;margin:0' }, 'No matches'));
+  sHits.forEach((o, i) => {
+    const b = el('button', { role: 'option', class: i === 0 ? 'active' : null }); b.append(document.createTextNode(o.name), el('small', {}, TYPES[o.type].label + ' · in ' + pathName(o)));
+    b.onclick = () => pickHit(o); sRes.append(b);
+  });
+  sRes.classList.add('open');
+});
+sIn.addEventListener('keydown', ev => {
+  const btns = [...sRes.querySelectorAll('button')];
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); sIdx = (sIdx + (ev.key === 'ArrowDown' ? 1 : -1) + btns.length) % Math.max(1, btns.length); btns.forEach((b, i) => b.classList.toggle('active', i === sIdx)); }
+  if (ev.key === 'Enter' && sHits[sIdx]) pickHit(sHits[sIdx]);
+  if (ev.key === 'Escape') { sIn.value = ''; sRes.classList.remove('open'); sIn.blur(); }
+});
+sIn.addEventListener('blur', () => setTimeout(() => sRes.classList.remove('open'), 150));
+function pickHit(o) { sRes.classList.remove('open'); sIn.value = ''; sIn.blur(); if (S.flow) stopFlow(true); goTo(o.id); }
+
+// theme, rail, history, resize
+const themeKey = 'strata-theme';
+try { const t = localStorage.getItem(themeKey); if (t) document.documentElement.dataset.theme = t; } catch {}
+if (M.meta.theme && !(() => { try { return localStorage.getItem(themeKey); } catch { return null; } })()) document.documentElement.dataset.theme = M.meta.theme;
+$('themeBtn').onclick = () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem(themeKey, t); } catch {} };
+$('railToggle').onclick = () => { const r = $('rail'); r.classList.toggle('open'); $('railToggle').setAttribute('aria-expanded', String(r.classList.contains('open'))); };
+function fromHash() { const h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); return h && byId.has(h) ? h : null; }
+window.addEventListener('popstate', () => navigate(fromHash(), { fromHash: true }));
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => fit(false), 120); });
+
+/* ---------------------------------------------------------------- boot */
+renderTagPanel(); renderLegend();
+S.scope = fromHash(); render(); fit(false);
+history.replaceState(null, '', S.scope == null ? location.pathname + location.search + '#/' : '#/' + encodeURIComponent(S.scope));
+window.strata = { model: M, navigate, startFlow: id => startFlow(M.flows.find(f => f.id === id)), select: goTo, problems };
+})();
+</script>
+</body>
+</html>

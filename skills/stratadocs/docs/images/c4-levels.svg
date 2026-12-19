@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img" aria-label="The C4 levels: each diagram zooms into one box of the level above">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#59606a"/></marker>
+    <style>
+      text{font-family:Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif}
+      .panel{fill:#0f1114;stroke:#2a2e34}
+      .h{font-size:11px;letter-spacing:2.2px;fill:#6fb4ea}
+      .n{font-size:17px;font-weight:300;fill:#eef1f4}
+      .a{font-size:11.5px;fill:#7d848e}
+      .lbl{font-size:10px;fill:#b7bdc6}
+      .e{stroke:#59606a;stroke-width:1.3;fill:none}
+      .zoom{stroke:#4a9ad8;stroke-opacity:.45;stroke-dasharray:4 4;fill:none}
+    </style>
+  </defs>
+  <rect width="1200" height="430" fill="#07080a"/>
+
+  <!-- panel 1 -->
+  <g transform="translate(20 20)">
+    <rect class="panel" width="270" height="330" rx="14"/>
+    <text class="h" x="18" y="30">LEVEL 1</text><text class="n" x="18" y="54">System context</text>
+    <g transform="translate(95 80)"><circle cx="40" cy="14" r="12" fill="none" stroke="#5fb0ec" stroke-width="1.6"/><path d="M18 46c0-12 10-18 22-18s22 6 22 18" fill="none" stroke="#5fb0ec" stroke-width="1.6"/><text class="lbl" x="40" y="62" text-anchor="middle">Person</text></g>
+    <path class="e" d="M135 148 V 178" marker-end="url(#a)"/>
+    <rect id="sys" x="70" y="182" width="130" height="56" rx="9" fill="#16202b" stroke="#4a9ad8" stroke-width="2"/>
+    <text class="lbl" x="135" y="207" text-anchor="middle" fill="#eef1f4" font-size="12">Your system</text>
+    <text class="lbl" x="135" y="224" text-anchor="middle" fill="#7d848e">[System]</text>
+    <path class="e" d="M200 210 H 222 V 270" marker-end="url(#a)"/>
+    <rect x="170" y="274" width="90" height="40" rx="8" fill="#15181c" stroke="#6e7681" stroke-dasharray="4 3"/><text class="lbl" x="215" y="298" text-anchor="middle">External</text>
+    <text class="a" x="18" y="300">Who uses it,</text><text class="a" x="18" y="316">what it talks to</text>
+  </g>
+  <!-- panel 2 -->
+  <g transform="translate(323 20)">
+    <rect class="panel" width="270" height="330" rx="14"/>
+    <text class="h" x="18" y="30">LEVEL 2</text><text class="n" x="18" y="54">Apps and stores</text>
+    <rect x="16" y="72" width="238" height="200" rx="12" fill="none" stroke="#3a3f47" stroke-dasharray="7 5"/>
+    <text class="lbl" x="28" y="90">Your system [System]</text>
+    <rect x="34" y="104" width="92" height="46" rx="8" fill="#0c1a19" stroke="#2fb5a8"/><text class="lbl" x="80" y="131" text-anchor="middle">Web app</text>
+    <rect x="146" y="104" width="92" height="46" rx="8" fill="#0c1a19" stroke="#2fb5a8" stroke-width="2"/><text class="lbl" x="192" y="131" text-anchor="middle">API</text>
+    <path class="e" d="M126 127 H 144" marker-end="url(#a)"/>
+    <rect x="34" y="200" width="92" height="46" rx="8" fill="#15121f" stroke="#9a7be0"/><text class="lbl" x="80" y="227" text-anchor="middle">Database</text>
+    <rect x="146" y="200" width="92" height="46" rx="8" fill="#15121f" stroke="#9a7be0"/><text class="lbl" x="192" y="227" text-anchor="middle">Queue</text>
+    <path class="e" d="M180 150 L 100 198" marker-end="url(#a)"/><path class="e" d="M192 150 V 198" marker-end="url(#a)"/>
+    <text class="a" x="18" y="300">Deployable apps</text><text class="a" x="18" y="316">and data stores</text>
+  </g>
+  <!-- panel 3 -->
+  <g transform="translate(626 20)">
+    <rect class="panel" width="270" height="330" rx="14"/>
+    <text class="h" x="18" y="30">LEVEL 3</text><text class="n" x="18" y="54">Components</text>
+    <rect x="16" y="72" width="238" height="200" rx="12" fill="none" stroke="#3a3f47" stroke-dasharray="7 5"/>
+    <text class="lbl" x="28" y="90">API [App]</text>
+    <rect x="34" y="104" width="92" height="40" rx="8" fill="#1a140a" stroke="#e0a447"/><text class="lbl" x="80" y="128" text-anchor="middle">Auth</text>
+    <rect x="146" y="104" width="92" height="40" rx="8" fill="#1a140a" stroke="#e0a447"/><text class="lbl" x="192" y="128" text-anchor="middle">Orders</text>
+    <rect x="90" y="196" width="92" height="40" rx="8" fill="#1a140a" stroke="#e0a447" stroke-width="2"/><text class="lbl" x="136" y="220" text-anchor="middle">Billing</text>
+    <path class="e" d="M126 124 H 144" marker-end="url(#a)"/><path class="e" d="M192 144 L 150 194" marker-end="url(#a)"/>
+    <text class="a" x="18" y="300">Modules inside</text><text class="a" x="18" y="316">one app</text>
+  </g>
+  <!-- panel 4 -->
+  <g transform="translate(929 20)">
+    <rect class="panel" width="250" height="330" rx="14"/>
+    <text class="h" x="18" y="30">LEVEL 4</text><text class="n" x="18" y="54">Code</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="11.5">
+      <text x="22" y="100" fill="#9a7be0">class</text><text x="64" y="100" fill="#eef1f4">BillingService</text>
+      <text x="36" y="122" fill="#7d848e">charge(order)</text>
+      <text x="36" y="142" fill="#7d848e">refund(id)</text>
+      <text x="22" y="164" fill="#eef1f4">}</text>
+    </g>
+    <rect x="22" y="196" width="206" height="30" rx="7" fill="#15181c" stroke="#2a2e34"/><text class="lbl" x="34" y="215" fill="#6fb4ea">↗ src/billing</text>
+    <rect x="22" y="234" width="206" height="30" rx="7" fill="#15181c" stroke="#2a2e34"/><text class="lbl" x="34" y="253" fill="#6fb4ea">↗ Runbook · Dashboard</text>
+    <text class="a" x="18" y="300">In Strata Docs: links</text><text class="a" x="18" y="316">on each component</text>
+  </g>
+  <!-- zoom guides -->
+  <path class="zoom" d="M220 202 L 339 92 M220 258 L 339 292"/>
+  <path class="zoom" d="M561 124 L 642 92 M561 170 L 642 292"/>
+  <path class="zoom" d="M808 216 L 945 70 M808 256 L 945 290"/>
+  <text x="600" y="395" text-anchor="middle" font-size="13" fill="#7d848e">Each level zooms into one box from the level before it. Same model, more detail.</text>
+</svg>

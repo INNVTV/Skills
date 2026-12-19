@@ -1,0 +1,90 @@
+<p align="center">
+  <img src="assets/innvtv-skills-banner.svg" alt="INNVTV Skills: reusable skills for AI agents" width="100%">
+</p>
+
+<p align="center">
+  <b>A library of reusable skills for AI agents.</b><br>
+  Each skill packages instructions, templates and tools so that any capable agent can do a specialized job the same way every time.
+</p>
+
+---
+
+## What's a skill?
+
+A **skill** is a folder that teaches an agent how to do one job well. It holds:
+
+| File | Purpose |
+|---|---|
+| `SKILL.md` | The instructions the agent follows. A short frontmatter block (`name`, `description`) tells the agent when to use the skill. |
+| `references/` | Detail the agent reads only when it needs it, such as specs, schemas and primers. |
+| `assets/` | Templates and files the agent copies into its output. |
+| `scripts/` | Tools the agent runs, such as builders and validators. |
+| `README.md` | Documentation for people: what it is, what it does, and how it looks. |
+
+Because everything the skill needs is inside its folder, it travels: install it in Claude Code, upload it to the Claude apps, or point any other agent at its `SKILL.md`.
+
+## Skills
+
+| Skill | Invoke | What it does |
+|---|---|---|
+| [**Strata Docs**](skills/stratadocs/) | `/stratadocs` | Builds interactive, zoomable architecture documents as one HTML file, based on the C4 model: hover focus, click-to-zoom levels, playable flows and tag overlays. |
+
+<p align="center">
+  <a href="skills/stratadocs/"><img src="skills/stratadocs/docs/images/context.png" alt="A Strata Doc at the Context level" width="85%"></a>
+</p>
+
+## Install
+
+### Claude Code, one skill
+
+```bash
+git clone https://github.com/INNVTV/Skills.git
+cp -r Skills/skills/<skill-name> ~/.claude/skills/        # personal: available in every project
+cp -r Skills/skills/<skill-name> .claude/skills/          # project: shared with your team via git
+```
+
+On Windows (PowerShell): `Copy-Item -Recurse Skills\skills\<skill-name> $HOME\.claude\skills\`
+
+Then type `/<skill-name>`, or just ask for what the skill makes.
+
+### Claude Code, the whole library as a marketplace
+
+```text
+/plugin marketplace add INNVTV/Skills
+/plugin install <skill-name>@innvtv-skills
+```
+
+### Claude apps
+
+Zip a skill's folder and upload it under **Settings → Capabilities → Skills**.
+
+### Other agents
+
+Copy the skill's folder into the agent's skills directory if it supports the `SKILL.md` format. Otherwise, add a line to its instructions file, such as `AGENTS.md`: *"When asked for X, follow `path/to/skill/SKILL.md`."*
+
+## Repository layout
+
+```text
+.
+├── README.md                     You are here
+├── CONTRIBUTING.md               How to add a skill
+├── .claude-plugin/
+│   └── marketplace.json          Lists the skills for Claude Code's plugin marketplace
+├── assets/                       Shared images for the READMEs
+├── templates/
+│   └── skill-template/           Starter SKILL.md and README.md for new skills
+└── skills/
+    └── stratadocs/               One folder per skill
+```
+
+## Adding a skill
+
+```bash
+cp -r templates/skill-template skills/<skill-name>
+```
+
+Then fill in `SKILL.md` and `README.md`, add a row to the table above, and register the skill in `.claude-plugin/marketplace.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
+
+---
+
+<p align="center"><sub>INNVTV · Innovative Cloud Solutions · <a href="https://innvtv.com">innvtv.com</a></sub></p>

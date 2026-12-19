@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="Strata Docs: four zoomable layers of a system, from context down to code">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="#fff" fill-opacity=".055"/></pattern>
+    <radialGradient id="glow" cx="30%" cy="40%" r="55%"><stop offset="0" stop-color="#4a9ad8" stop-opacity=".18"/><stop offset="1" stop-color="#4a9ad8" stop-opacity="0"/></radialGradient>
+    <style>
+      .t{font-family:Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif}
+      .lv{font-size:11px;letter-spacing:2.4px;fill:#6fb4ea}
+      .nm{font-size:20px;font-weight:300;fill:#eef1f4;letter-spacing:.5px}
+      .ds{font-size:13px;fill:#7d848e}
+      .slab{stroke-width:1.4}
+      .float{animation:bob 5s ease-in-out infinite}
+      .f2{animation-delay:-1.2s}.f3{animation-delay:-2.4s}.f4{animation-delay:-3.6s}
+      @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+      .flow{stroke:#6fb4ea;stroke-width:2;stroke-dasharray:6 6;fill:none;animation:d 1s linear infinite}
+      @keyframes d{to{stroke-dashoffset:-12}}
+      @media (prefers-reduced-motion:reduce){.float,.flow{animation:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="520" fill="#07080a"/>
+  <rect width="1200" height="520" fill="url(#dots)"/>
+  <rect width="1200" height="520" fill="url(#glow)"/>
+
+  <!-- slabs: isometric plates, top = Context -->
+  <g transform="translate(110 40)">
+    <!-- L4 code -->
+    <g transform="translate(0 330)"><g class="float f4">
+      <path class="slab" d="M0 50 L220 0 L440 50 L220 100 Z" fill="#14110a" stroke="#e0a447" stroke-opacity=".5"/>
+      <g fill="none" stroke="#e0a447" stroke-opacity=".7" stroke-width="2" stroke-linecap="round">
+        <path d="M170 40h60M180 50h80M170 60h40M190 70h70"/>
+      </g>
+    </g></g>
+    <!-- L3 components -->
+    <g transform="translate(0 220)"><g class="float f3">
+      <path class="slab" d="M0 50 L220 0 L440 50 L220 100 Z" fill="#12100c" stroke="#e0a447" stroke-opacity=".8"/>
+      <g fill="#1c2025" stroke="#e0a447">
+        <path d="M120 50 l40 -9 40 9 -40 9z"/><path d="M200 32 l40 -9 40 9 -40 9z"/><path d="M200 68 l40 -9 40 9 -40 9z"/><path d="M280 50 l40 -9 40 9 -40 9z"/>
+      </g>
+    </g></g>
+    <!-- L2 apps & stores -->
+    <g transform="translate(0 110)"><g class="float f2">
+      <path class="slab" d="M0 50 L220 0 L440 50 L220 100 Z" fill="#0c1413" stroke="#2fb5a8" stroke-opacity=".85"/>
+      <g stroke-width="1.4">
+        <path d="M110 50 l50 -11 50 11 -50 11z" fill="#1c2025" stroke="#2fb5a8"/>
+        <path d="M230 50 l50 -11 50 11 -50 11z" fill="#1c2025" stroke="#2fb5a8"/>
+        <path d="M170 74 l50 -11 50 11 -50 11z" fill="#1c2025" stroke="#9a7be0"/>
+      </g>
+    </g></g>
+    <!-- L1 context -->
+    <g transform="translate(0 0)"><g class="float">
+      <path class="slab" d="M0 50 L220 0 L440 50 L220 100 Z" fill="#0d1218" stroke="#4a9ad8"/>
+      <path d="M160 50 l60 -14 60 14 -60 14z" fill="#16202b" stroke="#6fb4ea" stroke-width="1.6"/>
+      <circle cx="110" cy="40" r="9" fill="#16202b" stroke="#5fb0ec"/><circle cx="330" cy="40" r="9" fill="#16202b" stroke="#5fb0ec"/>
+      <path d="M300 74 l35 -8 35 8 -35 8z" fill="#15181c" stroke="#6e7681" stroke-dasharray="4 3"/>
+    </g></g>
+    <!-- drill line -->
+    <path class="flow" d="M220 64 V 384"/>
+    <circle r="5" fill="#6fb4ea"><animateMotion dur="3.2s" repeatCount="indefinite" path="M220 64 V 384"/></circle>
+  </g>
+
+  <!-- labels -->
+  <g class="t" transform="translate(600 0)">
+    <line x1="-40" y1="90" x2="0" y2="90" stroke="#3a3f47"/>
+    <text class="lv" x="10" y="80">LEVEL 1</text><text class="nm" x="10" y="104">Context</text><text class="ds" x="120" y="104">People, your system, and the systems around it</text>
+    <line x1="-40" y1="200" x2="0" y2="200" stroke="#3a3f47"/>
+    <text class="lv" x="10" y="190">LEVEL 2</text><text class="nm" x="10" y="214">Apps and stores</text><text class="ds" x="182" y="214">What gets deployed, and where data lives</text>
+    <line x1="-40" y1="310" x2="0" y2="310" stroke="#3a3f47"/>
+    <text class="lv" x="10" y="300">LEVEL 3</text><text class="nm" x="10" y="324">Components</text><text class="ds" x="146" y="324">The building blocks inside one app</text>
+    <line x1="-40" y1="420" x2="0" y2="420" stroke="#3a3f47"/>
+    <text class="lv" x="10" y="410">LEVEL 4</text><text class="nm" x="10" y="434">Code</text><text class="ds" x="70" y="434">Links to source, runbooks and dashboards</text>
+  </g>
+  <text class="t" x="1150" y="496" text-anchor="end" font-size="11" letter-spacing="3" fill="#4a5059">STRATA DOCS · ZOOM THROUGH THE LAYERS</text>
+</svg>

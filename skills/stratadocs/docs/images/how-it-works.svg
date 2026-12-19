@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-label="How it works: discover, model, build, explore">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4a9ad8"/></marker>
+    <style>
+      text{font-family:Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif}
+      .b{fill:#0f1114;stroke:#2a2e34}
+      .k{font-size:11px;letter-spacing:2.2px;fill:#6fb4ea}
+      .n{font-size:18px;font-weight:300;fill:#eef1f4}
+      .d{font-size:12px;fill:#7d848e}
+      .l{stroke:#4a9ad8;stroke-width:1.6;stroke-dasharray:6 6;fill:none;animation:m 1s linear infinite}
+      @keyframes m{to{stroke-dashoffset:-12}}
+      @media (prefers-reduced-motion:reduce){.l{animation:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="220" fill="#07080a"/>
+  <g transform="translate(24 40)">
+    <rect class="b" width="250" height="140" rx="14"/><text class="k" x="20" y="34">01 · DISCOVER</text><text class="n" x="20" y="62">Read the system</text>
+    <text class="d" x="20" y="90">Code, infrastructure, config,</text><text class="d" x="20" y="108">or a short interview</text>
+  </g>
+  <path class="l" d="M282 110 H 318" marker-end="url(#a)"/>
+  <g transform="translate(326 40)">
+    <rect class="b" width="250" height="140" rx="14"/><text class="k" x="20" y="34">02 · MODEL</text><text class="n" x="20" y="62">Write the C4 model</text>
+    <text class="d" x="20" y="90">One JSON file: objects,</text><text class="d" x="20" y="108">connections, flows, tags</text>
+  </g>
+  <path class="l" d="M584 110 H 620" marker-end="url(#a)"/>
+  <g transform="translate(628 40)">
+    <rect class="b" width="250" height="140" rx="14"/><text class="k" x="20" y="34">03 · BUILD</text><text class="n" x="20" y="62">Inject into the engine</text>
+    <text class="d" x="20" y="90">build.mjs validates it and</text><text class="d" x="20" y="108">writes one HTML file</text>
+  </g>
+  <path class="l" d="M886 110 H 922" marker-end="url(#a)"/>
+  <g transform="translate(930 40)">
+    <rect width="246" height="140" rx="14" fill="#0d1218" stroke="#4a9ad8"/><text class="k" x="20" y="34">04 · EXPLORE</text><text class="n" x="20" y="62">Open the Strata Doc</text>
+    <text class="d" x="20" y="90">Zoom, hover, play flows.</text><text class="d" x="20" y="108">Works offline, anywhere.</text>
+  </g>
+</svg>
