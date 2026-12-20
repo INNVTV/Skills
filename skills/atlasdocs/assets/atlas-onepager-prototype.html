@@ -34,7 +34,7 @@ main{padding-top:24px;padding-bottom:40px;columns:4 400px;column-gap:24px}
 .rg>header{display:block;margin:0 -14px 12px;padding:11px 14px 10px;border:0;background:color-mix(in srgb,var(--c) var(--head),var(--bg));border-bottom:1.5px solid color-mix(in srgb,var(--c) var(--edge),var(--bg))}
 .rg h2{color:color-mix(in srgb,var(--c) var(--name),var(--ink));font:700 16px 'JetBrains Mono',monospace;margin:0;word-break:break-all;display:flex;gap:8px;align-items:center}.rg h2 .az{width:20px;height:20px}
 .rg>header p{margin:2px 0 0;color:var(--mute);font-size:14px;max-width:none}
-.res{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));border-radius:10px;padding:12px;margin-top:8px;transition:opacity .15s}
+.res{cursor:pointer;display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));border-radius:10px;padding:12px;margin-top:8px;transition:opacity .15s}
 .res.child{margin-left:22px}
 .ico{width:38px;height:38px;display:grid;place-items:center;grid-row:span 2}.ico .az{width:32px;height:32px}.az{flex:none}
 .res b{font:700 14.5px/1.35 'JetBrains Mono',monospace;word-break:break-all}
@@ -44,7 +44,7 @@ main{padding-top:24px;padding-bottom:40px;columns:4 400px;column-gap:24px}
 .uses span{font:500 13px 'JetBrains Mono',monospace;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;display:inline-flex;gap:6px;align-items:center}
 .uses .az{width:14px;height:14px}
 .focus .res:not(.on){opacity:.3}
-.res.me{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.res.me{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.res.lock{box-shadow:0 0 0 3px var(--acc)}.res:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .uses span.on{background:var(--hl)}
 footer{padding-bottom:36px;color:var(--mute);font-size:14px}
 footer p{margin:0 0 6px;max-width:90ch}
@@ -56,7 +56,7 @@ footer p{margin:0 0 6px;max-width:90ch}
 <header class="pad">
 <div>
 <h1>Cloud City Hotel</h1>
-<p>Subscription <b class="mono">cloudcity-hotel-sub</b> · environment <b class="mono" id="envname">prd</b> · 21 resources in 6 resource groups<br>Names follow <b class="mono">estate-application-entity-type-env</b>. Each resource lists what it uses.</p>
+<p>Subscription <b class="mono">cloudcity-hotel-sub</b> · environment <b class="mono" id="envname">prd</b> · 21 resources in 6 resource groups<br>Names follow <b class="mono">estate-application-entity-type-env</b>. Each resource lists what it uses.<br>Hover a resource to highlight what it is connected to. Click to keep it highlighted, and click again to release.</p>
 </div>
 <div class="ctl">
 <label for="env" id="envl" hidden>Environment<select id="env"></select></label>
@@ -68,7 +68,7 @@ footer p{margin:0 0 6px;max-width:90ch}
 </header>
 <main class="pad" id="main"></main>
 <footer class="pad">
-<p>Not drawn, because they apply across the board: every app sends telemetry to Application Insights, which stores it in Log Analytics. Key Vault, SQL, Storage and Cosmos DB are reached through private endpoints in the virtual network.</p>
+<p>Two connections are left out of the "uses" tags because they apply to nearly everything and would repeat on every row. Every app sends telemetry to Application Insights. Key Vault, SQL, Storage and Cosmos DB are reached through private endpoints in the virtual network.</p>
 <p>Sample setup, invented for this prototype. Icons are Microsoft's Azure architecture icons.</p>
 </footer>
 <script>
@@ -123,11 +123,11 @@ const $ = i => document.getElementById(i);
 
 const draw = () => { $('envname').textContent = ENV; $('main').innerHTML = GROUPS.map(([g, why]) => `<section class="rg" style="--c:${HUE[g]}"><header><h2>${icon('rg')}${esc(GN(g))}</h2><p>${esc(why)}</p></header>${RES.filter(r => r.rg === g).map(r => {
   const [label, cat, abbr, max] = TYPES[r.type], n = N(r), near = n.length >= max * .9;
-  return `<div class="res${r.parent ? ' child' : ''}" data-id="${r.id}"><div class="ico">${icon(r.type)}</div><b>${esc(n)}</b><div class="t">${esc(label)} · ${esc(r.detail)}${r.parent ? ` · on ${esc(N(R[r.parent]))}` : ''}${near ? ` · <em>${n.length} of ${max} characters</em>` : ''}</div>${
+  return `<div class="res${r.parent ? ' child' : ''}" data-id="${r.id}" tabindex="0" role="button" aria-pressed="false"><div class="ico">${icon(r.type)}</div><b>${esc(n)}</b><div class="t">${esc(label)} · ${esc(r.detail)}${r.parent ? ` · on ${esc(N(R[r.parent]))}` : ''}${near ? ` · <em>${n.length} of ${max} characters</em>` : ''}</div>${
     r.uses.length ? `<div class="uses">uses ${r.uses.map(([t, how]) => `<span data-t="${t}" title="${esc(N(R[t]))}">${icon(R[t].type)}${esc(R[t].type === 'id' ? 'id' : R[t].ent || R[t].type)} · ${esc(how)}</span>`).join('')}</div>` : ''}</div>`;
 }).join('')}</section>`).join(''); };
 draw();
-if (ENVS.length > 1) { $('envl').hidden = false; $('env').innerHTML = ENVS.map(e => `<option${e === ENV ? ' selected' : ''}>${e}</option>`).join(''); $('env').onchange = e => { ENV = e.target.value; draw(); }; }
+if (ENVS.length > 1) { $('envl').hidden = false; $('env').innerHTML = ENVS.map(e => `<option${e === ENV ? ' selected' : ''}>${e}</option>`).join(''); $('env').onchange = e => { ENV = e.target.value; locked = null; draw(); show(null); }; }
 
 /* one light interaction: point at a resource to see what it uses and what uses it */
 const main = $('main');
@@ -140,8 +140,13 @@ const focus = id => {
   if (R[id].parent) main.querySelector(`.res[data-id="${R[id].parent}"]`).classList.add('on');
   RES.forEach(r => { if (r.parent === id || r.uses.some(([t]) => t === id)) { const e = main.querySelector(`.res[data-id="${r.id}"]`); e.classList.add('on'); e.querySelector(`[data-t="${id}"]`)?.classList.add('on'); } });
 };
-main.addEventListener('mouseover', e => focus(e.target.closest('.res')?.dataset.id));
-main.addEventListener('mouseleave', () => focus(null));
+let locked = null;
+const show = id => { focus(id); main.querySelectorAll('.res').forEach(e => { const l = e.dataset.id === locked; e.classList.toggle('lock', l); e.setAttribute('aria-pressed', l); }); };
+const toggle = id => { locked = id && id !== locked ? id : null; show(locked); };
+main.addEventListener('mouseover', e => { if (!locked) show(e.target.closest('.res')?.dataset.id); });
+main.addEventListener('mouseleave', () => { if (!locked) show(null); });
+document.addEventListener('click', e => { if (e.target.closest('.ctl')) return; toggle(e.target.closest('.res')?.dataset.id); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(null); else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('res')) { e.preventDefault(); toggle(e.target.dataset.id); } });
 
 const mdTree = () => {
   const out = ['cloudcity-hotel-sub'];
