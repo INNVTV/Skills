@@ -64,6 +64,7 @@ footer p{margin:0 0 6px;max-width:90ch}
 .items .nw{margin-left:0;vertical-align:0}
 .res.off,.items li.off{opacity:.28}
 .more{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.more.gone{column-span:all;margin:0}
 #stc{display:inline-flex;flex-wrap:wrap;gap:8px 10px;align-items:center}#stc[hidden]{display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;height:28px}
 .seg button{font:500 13px Inter,sans-serif;color:var(--mute);background:var(--card);border:0;border-left:1px solid var(--line);padding:0 10px;cursor:pointer}
@@ -121,6 +122,8 @@ let FILTER = 'all', HIDE = false;
 const resOk = r => FILTER === 'all' || (FILTER === 'new' ? st(r) === 'new' || itemsOf(r).some(i => st(i) === 'new') : st(r) === 'existing');
 const itemOk = (r, i) => FILTER === 'all' || itemSt(r, i) === FILTER;
 const visRes = g => resIn(g).filter(r => !HIDE || resOk(r)), visItems = r => itemsOf(r).filter(i => !HIDE || itemOk(r, i));
+// with "Hide the rest" on, a resource group with nothing left to show is left out too
+const visGroups = () => groups().filter(g => !HIDE || visRes(g).length || (FILTER === 'new' && st(g) === 'new'));
 const iname = i => String(i.name).replaceAll('{env}', ENV);
 const subsNow = () => SUBS.filter(s => inEnv(s) && groups().some(g => (g.subscription || SUBS[0]?.id) === s.id));
 
@@ -135,14 +138,15 @@ function draw() {
     M.naming?.pattern?.length ? `Names follow <b class="mono">${esc(M.naming.pattern.join(M.naming.separator ?? '-'))}</b>. Each resource lists what it uses.` : 'Each resource lists what it uses.',
     'Hover a resource to highlight what it is connected to. Click to keep it highlighted, and click again to release.'
   ].filter(Boolean).join('<br>');
-  $('main').innerHTML = gs.map((g, i) => `<section class="rg" data-state="${st(g)}" style="--c:${esc(g.color || PALETTE[GROUPS.indexOf(g) % PALETTE.length])}"><header><h2>${icon(M.groupIcon)}${esc(nameOf(g))}${g.state === 'new' ? '<i class="nw">New</i>' : ''}</h2><p>${esc(g.purpose)}</p></header>${visRes(g).map(r => {
+  const vg = visGroups(), hg = gs.length - vg.length;
+  $('main').innerHTML = vg.map((g, i) => `<section class="rg" data-state="${st(g)}" style="--c:${esc(g.color || PALETTE[GROUPS.indexOf(g) % PALETTE.length])}"><header><h2>${icon(M.groupIcon)}${esc(nameOf(g))}${g.state === 'new' ? '<i class="nw">New</i>' : ''}</h2><p>${esc(g.purpose)}</p></header>${visRes(g).map(r => {
     const name = nameOf(r), near = r.max && name.length >= r.max * .9 && name.length <= r.max, bad = (r.issues && r.issues[ENV]) || (typeof r.name === 'string' && r.issues && r.issues['*']) || [];
     const its = visItems(r), newIn = st(r) === 'new' ? 0 : itemsOf(r).filter(i => st(i) === 'new').length;
     const uses = (r.uses || []).filter(u => R[u.to] && inEnv(R[u.to]));
     return `<div class="res${r.parent ? ' child' : ''}${resOk(r) ? '' : ' off'}" data-id="${esc(r.id)}" data-state="${st(r)}" tabindex="0" role="button" aria-pressed="false"><div class="ico">${icon(r.icon)}</div><b>${esc(name)}${st(r) === 'new' ? '<i class="nw">New</i>' : newIn ? `<i class="nw in">${newIn} new inside</i>` : ''}</b><div class="t">${[esc(r.kind), esc(r.detail), r.parent && R[r.parent] ? `on ${esc(nameOf(R[r.parent]))}` : '', near ? `<em>${name.length} of ${r.max} characters</em>` : '', ...bad.map(b => `<span class="flag">${esc(b)}</span>`)].filter(Boolean).join(' · ')}</div>${
       uses.length ? `<div class="uses">uses ${uses.map(u => `<span data-t="${esc(u.to)}" title="${esc(nameOf(R[u.to]))}">${icon(R[u.to].icon)}${esc(R[u.to].short || u.to)}${u.label ? ` · ${esc(u.label)}` : ''}</span>`).join('')}</div>` : ''}${
       its.length ? `<ul class="items">${its.map(i => `<li data-state="${itemSt(r, i)}"${itemOk(r, i) ? '' : ' class="off"'}>${esc(iname(i))}${i.kind ? `<small>${esc(i.kind)}</small>` : ''}${st(r) !== 'new' && st(i) === 'new' ? '<i class="nw">New</i>' : ''}</li>`).join('')}</ul>` : ''}</div>`;
-  }).join('')}${(h => h ? `<p class="more">${h} ${FILTER === 'new' ? 'existing' : 'new'} resource${h === 1 ? '' : 's'} hidden</p>` : '')(resIn(g).length - visRes(g).length)}</section>`).join('');
+  }).join('')}${(h => h ? `<p class="more">${h} ${FILTER === 'new' ? 'existing' : 'new'} resource${h === 1 ? '' : 's'} hidden</p>` : '')(resIn(g).length - visRes(g).length)}</section>`).join('') + (hg ? `<p class="more gone">${hg} resource group${hg === 1 ? '' : 's'} with nothing ${FILTER === 'new' ? 'new' : 'existing'} ${hg === 1 ? 'is' : 'are'} hidden.</p>` : '');
   $('foot').innerHTML = [M.meta?.note, M.meta?.updated ? `Updated ${M.meta.updated}.` : '', M.icons?.version ? `Icons are Microsoft's Azure architecture icons, version ${M.icons.version}.` : ''].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
 }
 
@@ -169,7 +173,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(null)
 
 /* copies are names only, for the environment being viewed */
 function tree() {
-  const out = [], subs = subsNow(), blocks = subs.length ? subs.map(s => [nameOf(s), groups().filter(g => (g.subscription || SUBS[0]?.id) === s.id)]) : [[null, groups()]];
+  const out = [], subs = subsNow(), blocks = subs.length ? subs.map(s => [nameOf(s), visGroups().filter(g => (g.subscription || SUBS[0]?.id) === s.id)]) : [[null, visGroups()]];
   blocks.forEach(([sub, gs], bi) => {
     if (bi) out.push('');
     if (sub) out.push(sub);
@@ -183,7 +187,7 @@ function tree() {
   });
   return '```text\n' + out.join('\n') + '\n```';
 }
-const list = () => groups().map(g => `${nameOf(g)}\n` + visRes(g).map(r => [`  ${nameOf(r)}`, ...visItems(r).map(i => `    ${iname(i)}`)].join('\n')).join('\n')).join('\n\n');
+const list = () => visGroups().map(g => `${nameOf(g)}\n` + visRes(g).map(r => [`  ${nameOf(r)}`, ...visItems(r).map(i => `    ${iname(i)}`)].join('\n')).join('\n')).join('\n\n');
 async function copy(txt) { const t = $('toast'); try { await navigator.clipboard.writeText(txt); t.textContent = 'Copied.'; } catch { t.textContent = 'Copy was blocked here.'; } setTimeout(() => t.textContent = '', 4000); }
 $('cmd').onclick = () => copy(tree());
 $('ctxt').onclick = () => copy(list());
