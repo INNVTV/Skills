@@ -64,7 +64,28 @@ Check every generated name against the rules for its resource type before you de
 
 When a name fails, suggest the smallest change that fixes it, such as a shorter value for one part. Do not quietly rename things.
 
-### 5. Build, verify and deliver
+### 5. Use Microsoft's Azure icons
+
+Every resource, resource group and subscription is shown with its official Azure architecture icon. Never draw your own icon, substitute a letter badge when an icon exists, or reuse an icon for a service it does not belong to.
+
+**Get the current set.** Microsoft publishes the icons as a zip on Microsoft Learn and adds to it several times a year. Before building a doc, refresh the local copy when the network allows:
+
+```bash
+node <skill-dir>/scripts/update-icons.mjs --max-age 30   # refresh if the cached set is older than 30 days
+node <skill-dir>/scripts/update-icons.mjs --zip <file>   # use a zip the user downloaded by hand
+```
+
+The script finds the current download on `https://learn.microsoft.com/en-us/azure/architecture/icons/`, reads every SVG, and writes `assets/azure-icons.json` as `{ source, version, fetched, icons: { "<key>": { viewBox, body } } }`. Keys come from the file names, so `10245-icon-service-Key-Vaults.svg` becomes `key-vaults`. The script fetches from Microsoft only. Do not take icons from third-party mirrors.
+
+If the refresh fails because there is no network or the page has changed, use the cached `assets/azure-icons.json` and say in your handover how old it is. If there is no cached set at all, say so and ask the user to download the zip from the page above and pass it with `--zip`.
+
+**Match each resource to an icon.** Look the icon up by the service's name in the current set, not from a fixed table, because names change between releases. Useful starting points: `key-vaults`, `app-services`, `app-service-plans`, `container-apps-environments`, `worker-container-app` (Container Apps), `container-registries`, `sql-server`, `sql-database`, `storage-accounts`, `azure-cosmos-db`, `azure-service-bus`, `cache-redis`, `managed-identities`, `application-insights`, `log-analytics-workspaces`, `virtual-networks`, `front-door-and-cdn-profiles`, `resource-groups`, `subscriptions`. If a key is missing, search the set for the nearest name for the same service. If the service has no icon of its own, use the icon of its parent service and note that in the handover.
+
+**Embed, don't link.** The doc is one file that works offline, so place only the icons the doc uses inline, each once as an SVG `<symbol>`, and reference them with `<use>`. The script already makes the ids inside each icon unique.
+
+**Leave the artwork alone.** Microsoft's terms allow the icons in architecture diagrams and documentation, and ask that they are not cropped, flipped, rotated, distorted or recolored. Scale them uniformly and keep them legible in both light and dark mode by giving them enough contrast with the surface behind them, not by changing their colors.
+
+### 6. Build, verify and deliver
 
 Still being designed. Until the engine exists, use `assets/atlas-prototype.html` as the reference for how each view looks and behaves.
 
@@ -72,4 +93,6 @@ When you deliver, say which convention, environments and environment separation 
 
 ## Reference files
 
-- `assets/atlas-prototype.html` is the current working prototype of all five views, with a sample setup built in. It supports light and dark mode, switched with the sun and moon toggle, and follows the viewer's system theme until they choose.
+- `scripts/update-icons.mjs` refreshes `assets/azure-icons.json` from Microsoft's official icon download.
+- `assets/atlas-onepager-prototype.html` is the simplified one-page prototype with Azure icons: resource groups as boxes, resources as rows, relationships as "uses" tags.
+- `assets/atlas-prototype.html` is the earlier working prototype of all five views, with a sample setup built in. It supports light and dark mode, switched with the sun and moon toggle, and follows the viewer's system theme until they choose.
