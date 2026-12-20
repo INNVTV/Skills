@@ -85,7 +85,16 @@ If the refresh fails because there is no network or the page has changed, use th
 
 **Leave the artwork alone.** Microsoft's terms allow the icons in architecture diagrams and documentation, and ask that they are not cropped, flipped, rotated, distorted or recolored. Scale them uniformly and keep them legible in both light and dark mode by giving them enough contrast with the surface behind them, not by changing their colors.
 
-### 6. Build, verify and deliver
+### 6. Keep the page simple
+
+The doc is a one-page picture, not an application. Follow `assets/atlas-onepager-prototype.html`.
+
+- **Resource groups must be easy to tell apart.** Give each one its own color, used for its border, a tinted header band and a light tint behind its resources. Check that the groups are distinct in both light and dark mode.
+- **Controls are few and small.** The only controls are the two copy buttons, the light and dark switch, and the environment dropdown. Keep them compact so they do not compete with the content.
+- **Show the environment dropdown only when it makes sense.** Include it when the setup has more than one environment, and leave it out when there is one.
+- **Copies are names only.** "Copy Markdown tree" gives subscription, resource groups and resource names as a tree in a fenced block. "Copy text list" gives each resource group followed by its resource names. Neither includes types, details or what a resource uses. Both cover the environment being viewed.
+
+### 7. Build, verify and deliver
 
 Still being designed. Until the engine exists, use `assets/atlas-prototype.html` as the reference for how each view looks and behaves.
 

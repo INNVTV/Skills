@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b10;--mute:#5b6472;--line:#d7dde5;--soft:#f4f7fb;--card:#ffffff;--acc:#0a5cff;--accink:#fff;--hl:#fff3c4;--warn:#9a5b00}
-:root[data-mode=dark]{color-scheme:dark;--bg:#0a0d12;--ink:#e8edf5;--mute:#9aa5b5;--line:#232c3a;--soft:#10161f;--card:#151c28;--acc:#6fb4ea;--accink:#04111c;--hl:#3a3212;--warn:#f0b33c}
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b10;--mute:#5b6472;--line:#d7dde5;--soft:#f4f7fb;--card:#ffffff;--acc:#0a5cff;--accink:#fff;--hl:#fff3c4;--warn:#9a5b00;--tint:7%;--head:20%;--edge:55%}
+:root[data-mode=dark]{color-scheme:dark;--bg:#0a0d12;--ink:#e8edf5;--mute:#9aa5b5;--line:#232c3a;--soft:#10161f;--card:#151c28;--acc:#6fb4ea;--accink:#04111c;--hl:#3a3212;--warn:#f0b33c;--tint:10%;--head:26%;--edge:75%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -19,21 +19,23 @@ h1{font:600 clamp(28px,3.8vw,42px)/1.05 'Space Grotesk',sans-serif;margin:0}
 header p{margin:8px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
 header p b{color:var(--ink);font-weight:500}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{font:500 14px Inter,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+.btn,#env{font:500 13px Inter,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:6px;height:28px;padding:0 10px;cursor:pointer}
+#env{font-family:'JetBrains Mono',monospace;padding:0 4px}.ctl label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}.ctl label[hidden]{display:none}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#toast{font-size:14px;color:var(--mute);flex-basis:100%;text-align:right;min-height:21px}
-#theme{position:relative;width:84px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 11px}
-#theme svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
-#theme i{position:absolute;top:3px;left:3px;width:38px;height:36px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .2s}
-#theme[aria-checked=true] i{transform:translateX(38px)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#toast{font-size:13px;color:var(--mute);flex-basis:100%;text-align:right;min-height:21px}
+#theme{position:relative;width:52px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+#theme svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+#theme i{position:absolute;top:2px;left:2px;width:24px;height:22px;border-radius:11px;background:var(--card);border:1px solid var(--line);transition:transform .2s}
+#theme[aria-checked=true] i{transform:translateX(22px)}
 #theme[aria-checked=false] svg:first-of-type,#theme[aria-checked=true] svg:last-of-type{stroke:var(--ink)}
 main{padding-top:24px;padding-bottom:40px;columns:2;column-gap:28px}
 @media(max-width:900px){main{columns:1}}
-.rg{break-inside:avoid;background:var(--soft);border:1.5px dashed var(--line);border-radius:14px;padding:16px;margin:0 0 28px}
+.rg{break-inside:avoid;background:color-mix(in srgb,var(--c) var(--tint),var(--bg));border:1.5px solid color-mix(in srgb,var(--c) var(--edge),var(--bg));border-radius:14px;padding:0 14px 14px;margin:0 0 28px;overflow:hidden}
+.rg>header{display:block;margin:0 -14px 12px;padding:11px 14px 10px;border:0;background:color-mix(in srgb,var(--c) var(--head),var(--bg));border-bottom:1.5px solid color-mix(in srgb,var(--c) var(--edge),var(--bg))}
 .rg h2{font:700 16px 'JetBrains Mono',monospace;margin:0;word-break:break-all;display:flex;gap:8px;align-items:center}.rg h2 .az{width:20px;height:20px}
-.rg>p{margin:2px 0 12px;color:var(--mute);font-size:14px}
-.res{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px;transition:opacity .15s}
+.rg>header p{margin:2px 0 0;color:var(--mute);font-size:14px;max-width:none}
+.res{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));border-radius:10px;padding:12px;margin-top:8px;transition:opacity .15s}
 .res.child{margin-left:22px}
 .ico{width:38px;height:38px;display:grid;place-items:center;grid-row:span 2}.ico .az{width:32px;height:32px}.az{flex:none}
 .res b{font:700 14.5px/1.35 'JetBrains Mono',monospace;word-break:break-all}
@@ -55,11 +57,12 @@ footer p{margin:0 0 6px;max-width:90ch}
 <header class="pad">
 <div>
 <h1>Cloud City Hotel</h1>
-<p>Subscription <b class="mono">cloudcity-hotel-sub</b> · environment <b class="mono">prd</b> · 21 resources in 6 resource groups<br>Names follow <b class="mono">estate-application-entity-type-env</b>. Each resource lists what it uses.</p>
+<p>Subscription <b class="mono">cloudcity-hotel-sub</b> · environment <b class="mono" id="envname">prd</b> · 21 resources in 6 resource groups<br>Names follow <b class="mono">estate-application-entity-type-env</b>. Each resource lists what it uses.</p>
 </div>
 <div class="ctl">
-<button class="btn pri" id="cmd">Copy as Markdown tree</button>
-<button class="btn" id="ctxt">Copy as text list</button>
+<label for="env" id="envl" hidden>Environment<select id="env"></select></label>
+<button class="btn pri" id="cmd">Copy Markdown tree</button>
+<button class="btn" id="ctxt">Copy text list</button>
 <button id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><i></i></button>
 <span id="toast" aria-live="polite"></span>
 </div>
@@ -71,7 +74,9 @@ footer p{margin:0 0 6px;max-width:90ch}
 </footer>
 <script>
 {
-const P = 'cloudcity-hotel', ENV = 'prd';
+const P = 'cloudcity-hotel', ENVS = ['dev', 'prd'];
+let ENV = ENVS[ENVS.length - 1];
+const HUE = { edge: '#0a7ea4', web: '#0a5cff', apps: '#7a4cd9', data: '#c2410c', shared: '#b87400', net: '#5c6b7a' };
 const ICON = {"afd": "front-door-and-cdn-profiles", "waf": "web-application-firewall-policies-waf", "kv": "key-vaults", "id": "managed-identities", "asp": "app-service-plans", "app": "app-services", "cae": "container-apps-environments", "ca": "worker-container-app", "caj": "worker-container-app", "cr": "container-registries", "sql": "sql-server", "sqldb": "sql-database", "st": "storage-accounts", "sbns": "azure-service-bus", "cosmos": "azure-cosmos-db", "redis": "cache-redis", "log": "log-analytics-workspaces", "appi": "application-insights", "vnet": "virtual-networks", "rg": "resource-groups", "sub": "subscriptions"};
 const icon = t => `<svg class="az" viewBox="0 0 18 18" aria-hidden="true"><use href="#az-${ICON[t]}"/></svg>`;
 const CATS = { edge: '#0a7ea4', sec: '#c07a00', web: '#0a5cff', ctr: '#00979a', data: '#7a4cd9', ops: '#d6336c', net: '#5c6b7a' };
@@ -117,11 +122,13 @@ const N = r => { const parts = [...P.split('-'), r.ent, r.type, ENV].filter(Bool
 const GN = g => `${P}-${g}-rg-${ENV}`;
 const $ = i => document.getElementById(i);
 
-$('main').innerHTML = GROUPS.map(([g, why]) => `<section class="rg"><h2>${icon('rg')}${esc(GN(g))}</h2><p>${esc(why)}</p>${RES.filter(r => r.rg === g).map(r => {
+const draw = () => { $('envname').textContent = ENV; $('main').innerHTML = GROUPS.map(([g, why]) => `<section class="rg" style="--c:${HUE[g]}"><header><h2>${icon('rg')}${esc(GN(g))}</h2><p>${esc(why)}</p></header>${RES.filter(r => r.rg === g).map(r => {
   const [label, cat, abbr, max] = TYPES[r.type], n = N(r), near = n.length >= max * .9;
   return `<div class="res${r.parent ? ' child' : ''}" data-id="${r.id}"><div class="ico">${icon(r.type)}</div><b>${esc(n)}</b><div class="t">${esc(label)} · ${esc(r.detail)}${r.parent ? ` · on ${esc(N(R[r.parent]))}` : ''}${near ? ` · <em>${n.length} of ${max} characters</em>` : ''}</div>${
     r.uses.length ? `<div class="uses">uses ${r.uses.map(([t, how]) => `<span data-t="${t}" title="${esc(N(R[t]))}">${icon(R[t].type)}${esc(R[t].type === 'id' ? 'id' : R[t].ent || R[t].type)} · ${esc(how)}</span>`).join('')}</div>` : ''}</div>`;
-}).join('')}</section>`).join('');
+}).join('')}</section>`).join(''); };
+draw();
+if (ENVS.length > 1) { $('envl').hidden = false; $('env').innerHTML = ENVS.map(e => `<option${e === ENV ? ' selected' : ''}>${e}</option>`).join(''); $('env').onchange = e => { ENV = e.target.value; draw(); }; }
 
 /* one light interaction: point at a resource to see what it uses and what uses it */
 const main = $('main');
@@ -137,21 +144,16 @@ const focus = id => {
 main.addEventListener('mouseover', e => focus(e.target.closest('.res')?.dataset.id));
 main.addEventListener('mouseleave', () => focus(null));
 
-const uses = r => r.uses.map(([t, how]) => `${N(R[t])} (${how})`);
 const mdTree = () => {
   const out = ['cloudcity-hotel-sub'];
   GROUPS.forEach(([g], gi) => {
-    const lg = gi === GROUPS.length - 1, ip = lg ? '    ' : '│   ', rs = RES.filter(r => r.rg === g);
+    const lg = gi === GROUPS.length - 1, rs = RES.filter(r => r.rg === g);
     out.push(`${lg ? '└── ' : '├── '}${GN(g)}`);
-    rs.forEach((r, ri) => {
-      const lr = ri === rs.length - 1;
-      out.push(`${ip}${lr ? '└── ' : '├── '}${N(r)}  [${TYPES[r.type][0]}]`);
-      uses(r).forEach(u => out.push(`${ip}${lr ? '    ' : '│   '}    -> ${u}`));
-    });
+    rs.forEach((r, ri) => out.push(`${lg ? '    ' : '│   '}${ri === rs.length - 1 ? '└── ' : '├── '}${N(r)}`));
   });
   return '```text\n' + out.join('\n') + '\n```';
 };
-const txtList = () => GROUPS.map(([g]) => `${GN(g)}\n` + RES.filter(r => r.rg === g).map(r => `  ${N(r)} | ${TYPES[r.type][0]}${r.uses.length ? ' | uses: ' + r.uses.map(([t]) => N(R[t])).join(', ') : ''}`).join('\n')).join('\n\n');
+const txtList = () => GROUPS.map(([g]) => `${GN(g)}\n` + RES.filter(r => r.rg === g).map(r => `  ${N(r)}`).join('\n')).join('\n\n');
 async function copy(txt) { const t = $('toast'); try { await navigator.clipboard.writeText(txt); t.textContent = 'Copied.'; } catch { t.textContent = 'Copy was blocked here.'; } setTimeout(() => t.textContent = '', 4000); }
 $('cmd').onclick = () => copy(mdTree());
 $('ctxt').onclick = () => copy(txtList());
