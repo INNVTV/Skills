@@ -94,7 +94,7 @@ The doc is a one-page picture, not an application. Follow `assets/atlas-onepager
 - **Controls are few and small.** The only controls are the two copy buttons, the light and dark switch, and the environment dropdown. Keep them compact so they do not compete with the content.
 - **Show the environment dropdown only when it makes sense.** Include it when the setup has more than one environment, and leave it out when there is one.
 - **One interaction, explained on the page.** Hovering a resource highlights what it uses and what uses it, and fades the rest. Clicking keeps the highlight until the reader clicks again, clicks elsewhere or presses Escape. Resources show a pointer cursor, and one line under the title tells the reader this.
-- **Say what the tags leave out.** When a connection applies to nearly every resource, such as telemetry or private endpoints, leave it out of the "uses" tags and state it once in a note at the foot of the page. Word the note so it is clear the resources themselves are still shown.
+- **Show every connection.** Give each resource a "uses" tag for everything it connects to, including shared ones such as telemetry and private endpoints. Do not move connections into a footnote, because the highlight only works for connections that are tagged.
 - **Copies are names only.** "Copy Markdown tree" gives subscription, resource groups and resource names as a tree in a fenced block. "Copy text list" gives each resource group followed by its resource names. Neither includes types, details or what a resource uses. Both cover the environment being viewed.
 
 ### 7. Build, verify and deliver

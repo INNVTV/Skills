@@ -15,6 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .mono{font-family:'JetBrains Mono',monospace;font-weight:500}
 header{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:end;padding-top:26px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+header>div:first-child{flex:1 1 420px}.ctl{flex:none}
 h1{font:600 clamp(28px,3.8vw,42px)/1.05 'Space Grotesk',sans-serif;margin:0}
 header p{margin:8px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
 header p b{color:var(--ink);font-weight:500}
@@ -68,7 +69,6 @@ footer p{margin:0 0 6px;max-width:90ch}
 </header>
 <main class="pad" id="main"></main>
 <footer class="pad">
-<p>Two connections are left out of the "uses" tags because they apply to nearly everything and would repeat on every row. Every app sends telemetry to Application Insights. Key Vault, SQL, Storage and Cosmos DB are reached through private endpoints in the virtual network.</p>
 <p>Sample setup, invented for this prototype. Icons are Microsoft's Azure architecture icons.</p>
 </footer>
 <script>
@@ -96,19 +96,19 @@ const RES = [
   ['afd', 'afd', 'edge', '', 'Standard', '', [['web', 'routes /'], ['api', 'routes /api']]],
   ['waf', 'waf', 'edge', '', 'Managed rules', '', [['afd', 'protects']]],
   ['asp', 'asp', 'web', '', 'P1v3 Linux x2', '', []],
-  ['web', 'app', 'web', 'web', 'Public booking site, Node 22', 'asp', [['api', 'calls'], ['kv', 'secrets']]],
-  ['admin', 'app', 'web', 'admin', 'Staff portal, .NET 9', 'asp', [['api', 'calls'], ['kv', 'secrets']]],
-  ['cae', 'cae', 'apps', '', 'Workload profiles', '', []],
-  ['api', 'ca', 'apps', 'api', 'REST API, 1 to 10 replicas', 'cae', [['kv', 'secrets'], ['id', 'identity'], ['sqldb', 'reads and writes'], ['redis', 'cache'], ['cosmos', 'reads reports'], ['sb', 'publishes'], ['cr', 'image']]],
-  ['worker', 'ca', 'apps', 'worker', 'Event-driven, scales on the queue', 'cae', [['kv', 'secrets'], ['id', 'identity'], ['sb', 'consumes'], ['st', 'writes receipts'], ['sqldb', 'updates'], ['cr', 'image']]],
-  ['job', 'caj', 'apps', 'reports', 'Scheduled daily at 06:00 UTC', 'cae', [['kv', 'secrets'], ['id', 'identity'], ['sqldb', 'reads'], ['cosmos', 'writes reports'], ['cr', 'image']]],
-  ['sql', 'sql', 'data', '', 'Entra-only auth', '', []],
+  ['web', 'app', 'web', 'web', 'Public booking site, Node 22', 'asp', [['api', 'calls'], ['kv', 'secrets'], ['appi', 'telemetry'], ['vnet', 'network']]],
+  ['admin', 'app', 'web', 'admin', 'Staff portal, .NET 9', 'asp', [['api', 'calls'], ['kv', 'secrets'], ['appi', 'telemetry'], ['vnet', 'network']]],
+  ['cae', 'cae', 'apps', '', 'Workload profiles', '', [['vnet', 'network']]],
+  ['api', 'ca', 'apps', 'api', 'REST API, 1 to 10 replicas', 'cae', [['kv', 'secrets'], ['id', 'identity'], ['sqldb', 'reads and writes'], ['redis', 'cache'], ['cosmos', 'reads reports'], ['sb', 'publishes'], ['cr', 'image'], ['appi', 'telemetry']]],
+  ['worker', 'ca', 'apps', 'worker', 'Event-driven, scales on the queue', 'cae', [['kv', 'secrets'], ['id', 'identity'], ['sb', 'consumes'], ['st', 'writes receipts'], ['sqldb', 'updates'], ['cr', 'image'], ['appi', 'telemetry']]],
+  ['job', 'caj', 'apps', 'reports', 'Scheduled daily at 06:00 UTC', 'cae', [['kv', 'secrets'], ['id', 'identity'], ['sqldb', 'reads'], ['cosmos', 'writes reports'], ['cr', 'image'], ['appi', 'telemetry']]],
+  ['sql', 'sql', 'data', '', 'Entra-only auth', '', [['vnet', 'private endpoint']]],
   ['sqldb', 'sqldb', 'data', 'bookings', 'GP S_Gen5 2', 'sql', []],
-  ['st', 'st', 'data', '', 'StorageV2 ZRS', '', []],
+  ['st', 'st', 'data', '', 'StorageV2 ZRS', '', [['vnet', 'private endpoint']]],
   ['sb', 'sbns', 'data', '', 'Standard, queue booking-events', '', []],
   ['redis', 'redis', 'data', '', 'C1 Standard', '', []],
-  ['cosmos', 'cosmos', 'data', '', 'NoSQL, serverless', '', []],
-  ['kv', 'kv', 'shared', '', 'Standard, RBAC', '', []],
+  ['cosmos', 'cosmos', 'data', '', 'NoSQL, serverless', '', [['vnet', 'private endpoint']]],
+  ['kv', 'kv', 'shared', '', 'Standard, RBAC', '', [['vnet', 'private endpoint']]],
   ['id', 'id', 'shared', 'apps', 'User-assigned', '', []],
   ['cr', 'cr', 'shared', '', 'Premium', '', []],
   ['appi', 'appi', 'shared', '', 'Workspace-based', '', [['log', 'stores in']]],
