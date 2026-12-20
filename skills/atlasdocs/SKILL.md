@@ -28,6 +28,8 @@ Default to putting both in a `docs/architecture/` folder of the user's repositor
 
 Find out, or infer and state, which resources exist or are planned, how they are grouped, and how they connect. When a codebase is available, read it before asking: Bicep, Terraform, ARM templates, deployment pipelines, app settings, connection strings in sample config, and any existing resource names in scripts or docs. Ask the user only about what the files can't tell you.
 
+Work out whether this is a change to something that already runs. If some resources are already deployed and the work adds to them, note for each resource whether it exists or is new, and note what the change adds inside existing resources: new secrets in a Key Vault, new images in a registry, new queues, containers, databases or app settings. Deployed state, a main branch versus a feature branch, a pull request diff and the user's own description are all evidence. If you cannot tell whether a resource already exists, ask.
+
 ### 2. Settle the naming convention
 
 The doc starts from the user's own convention whenever there is one. Never impose a convention the user did not ask for. Work through these in order.
@@ -105,6 +107,7 @@ Modeling rules:
 - **Show every connection.** Give each resource a `uses` entry for everything it connects to, including shared ones such as telemetry and private endpoints. The highlight only works for connections that are listed.
 - **Keep labels short.** A `uses` label is one or two words, such as "secrets", "reads and writes" or "image". `detail` is one fact.
 - **Keep ids short and readable**, such as `kv`, `api` or `sqldb`, because they appear on the "uses" tags.
+- **Mark what is new when the setup is partly deployed.** Set `"state": "new"` on resources and groups the change creates and `"state": "existing"` on the rest. List new things inside an existing resource as `items`, such as `{ "name": "cosmos-primary-key", "kind": "secret", "state": "new" }`, with a few existing items for context. Items are names only: never put a secret value, key or connection string in the model. Leave `state` out entirely when everything is new or everything exists.
 - **Describe the environment separation with structure.** One subscription holding a set of groups per environment needs nothing extra. One subscription per environment is a subscription whose name contains `{env}`, or one subscription entry per environment with `environments` set.
 
 ### 6. Build and check the names
@@ -146,9 +149,10 @@ These describe how `assets/atlas-template.html` behaves. Keep to them if you eve
 - **One page, one visual system.** Resource groups as boxes, resources as rows, connections as "uses" tags. No tabs, settings panels or connection lines.
 - **Resource groups must be easy to tell apart.** Each has its own color for its border, a tinted header band and a light tint behind its resources. Light mode needs noticeably stronger tints and borders than feel natural, or the groups wash out on white.
 - **Use the width.** Resource groups flow into columns: one on a phone, two or three on a laptop, four on a wide screen.
-- **Controls are few and small.** Two copy buttons, the light and dark switch, and the environment dropdown, which appears only when there is more than one environment.
+- **Controls are few and small.** Two copy buttons, the light and dark switch, and two that appear only when they apply: the environment dropdown when there is more than one environment, and the All, New and Existing control with its "Hide the rest" switch when the model marks anything as new.
+- **New is dotted.** New resources, groups and items have a dotted green outline and a New badge. Existing ones keep a solid outline, and an existing resource that gains items says how many are new inside. The filter dims the other kind by default and hides it only when the reader asks.
 - **One interaction, explained on the page.** Hover highlights a resource's connections and fades the rest. Click keeps the highlight until the reader clicks again, clicks elsewhere or presses Escape. Resources show a pointer cursor, and a line under the title says all this.
-- **Copies are names only.** The Markdown tree and the text list contain subscription, resource group and resource names for the environment being viewed, with no types, details or connections.
+- **Copies are names only.** The Markdown tree and the text list contain subscription, resource group, resource and item names for the environment being viewed, with no types, details or connections. They leave out whatever "Hide the rest" is hiding.
 - **Theme follows the reader.** The page opens in the reader's system theme and remembers their choice once they use the switch.
 - **Icons are Microsoft's, unmodified.** See step 4.
 

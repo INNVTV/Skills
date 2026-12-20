@@ -2,7 +2,7 @@
   "meta": {
     "title": "Cloud City Hotel",
     "updated": "2026-12-20",
-    "note": "Sample setup, invented to show what an Atlas Doc looks like."
+    "note": "Sample setup, invented to show what an Atlas Doc looks like. Here the booking site already runs, and a change adds an event-driven worker and a daily reports job."
   },
   "naming": {
     "pattern": [
@@ -74,9 +74,16 @@
       "group": "edge",
       "detail": "Standard",
       "uses": [
-        { "to": "web", "label": "routes /" },
-        { "to": "api", "label": "routes /api" }
-      ]
+        {
+          "to": "web",
+          "label": "routes /"
+        },
+        {
+          "to": "api",
+          "label": "routes /api"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "waf",
@@ -86,8 +93,12 @@
       "group": "edge",
       "detail": "Managed rules",
       "uses": [
-        { "to": "afd", "label": "protects" }
-      ]
+        {
+          "to": "afd",
+          "label": "protects"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "asp",
@@ -95,7 +106,8 @@
       "kind": "App Service plan",
       "icon": "app-service-plans",
       "group": "web",
-      "detail": "P1v3 Linux x2"
+      "detail": "P1v3 Linux x2",
+      "state": "existing"
     },
     {
       "id": "web",
@@ -106,11 +118,24 @@
       "detail": "Public booking site, Node 22",
       "parent": "asp",
       "uses": [
-        { "to": "api", "label": "calls" },
-        { "to": "kv", "label": "secrets" },
-        { "to": "appi", "label": "telemetry" },
-        { "to": "vnet", "label": "network" }
-      ]
+        {
+          "to": "api",
+          "label": "calls"
+        },
+        {
+          "to": "kv",
+          "label": "secrets"
+        },
+        {
+          "to": "appi",
+          "label": "telemetry"
+        },
+        {
+          "to": "vnet",
+          "label": "network"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "admin",
@@ -121,11 +146,24 @@
       "detail": "Staff portal, .NET 9",
       "parent": "asp",
       "uses": [
-        { "to": "api", "label": "calls" },
-        { "to": "kv", "label": "secrets" },
-        { "to": "appi", "label": "telemetry" },
-        { "to": "vnet", "label": "network" }
-      ]
+        {
+          "to": "api",
+          "label": "calls"
+        },
+        {
+          "to": "kv",
+          "label": "secrets"
+        },
+        {
+          "to": "appi",
+          "label": "telemetry"
+        },
+        {
+          "to": "vnet",
+          "label": "network"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "cae",
@@ -135,8 +173,12 @@
       "group": "apps",
       "detail": "Workload profiles",
       "uses": [
-        { "to": "vnet", "label": "network" }
-      ]
+        {
+          "to": "vnet",
+          "label": "network"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "api",
@@ -147,15 +189,40 @@
       "detail": "REST API, 1 to 10 replicas",
       "parent": "cae",
       "uses": [
-        { "to": "kv", "label": "secrets" },
-        { "to": "id", "label": "identity" },
-        { "to": "sqldb", "label": "reads and writes" },
-        { "to": "redis", "label": "cache" },
-        { "to": "cosmos", "label": "reads reports" },
-        { "to": "sb", "label": "publishes" },
-        { "to": "cr", "label": "image" },
-        { "to": "appi", "label": "telemetry" }
-      ]
+        {
+          "to": "kv",
+          "label": "secrets"
+        },
+        {
+          "to": "id",
+          "label": "identity"
+        },
+        {
+          "to": "sqldb",
+          "label": "reads and writes"
+        },
+        {
+          "to": "redis",
+          "label": "cache"
+        },
+        {
+          "to": "cosmos",
+          "label": "reads reports"
+        },
+        {
+          "to": "sb",
+          "label": "publishes"
+        },
+        {
+          "to": "cr",
+          "label": "image"
+        },
+        {
+          "to": "appi",
+          "label": "telemetry"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "worker",
@@ -166,14 +233,36 @@
       "detail": "Event-driven, scales on the queue",
       "parent": "cae",
       "uses": [
-        { "to": "kv", "label": "secrets" },
-        { "to": "id", "label": "identity" },
-        { "to": "sb", "label": "consumes" },
-        { "to": "st", "label": "writes receipts" },
-        { "to": "sqldb", "label": "updates" },
-        { "to": "cr", "label": "image" },
-        { "to": "appi", "label": "telemetry" }
-      ]
+        {
+          "to": "kv",
+          "label": "secrets"
+        },
+        {
+          "to": "id",
+          "label": "identity"
+        },
+        {
+          "to": "sb",
+          "label": "consumes"
+        },
+        {
+          "to": "st",
+          "label": "writes receipts"
+        },
+        {
+          "to": "sqldb",
+          "label": "updates"
+        },
+        {
+          "to": "cr",
+          "label": "image"
+        },
+        {
+          "to": "appi",
+          "label": "telemetry"
+        }
+      ],
+      "state": "new"
     },
     {
       "id": "job",
@@ -185,13 +274,32 @@
       "short": "reports",
       "parent": "cae",
       "uses": [
-        { "to": "kv", "label": "secrets" },
-        { "to": "id", "label": "identity" },
-        { "to": "sqldb", "label": "reads" },
-        { "to": "cosmos", "label": "writes reports" },
-        { "to": "cr", "label": "image" },
-        { "to": "appi", "label": "telemetry" }
-      ]
+        {
+          "to": "kv",
+          "label": "secrets"
+        },
+        {
+          "to": "id",
+          "label": "identity"
+        },
+        {
+          "to": "sqldb",
+          "label": "reads"
+        },
+        {
+          "to": "cosmos",
+          "label": "writes reports"
+        },
+        {
+          "to": "cr",
+          "label": "image"
+        },
+        {
+          "to": "appi",
+          "label": "telemetry"
+        }
+      ],
+      "state": "new"
     },
     {
       "id": "sql",
@@ -201,8 +309,12 @@
       "group": "data",
       "detail": "Entra-only auth",
       "uses": [
-        { "to": "vnet", "label": "private endpoint" }
-      ]
+        {
+          "to": "vnet",
+          "label": "private endpoint"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "sqldb",
@@ -212,7 +324,8 @@
       "group": "data",
       "detail": "GP S_Gen5 2",
       "short": "bookings",
-      "parent": "sql"
+      "parent": "sql",
+      "state": "existing"
     },
     {
       "id": "st",
@@ -222,7 +335,18 @@
       "group": "data",
       "detail": "StorageV2 ZRS",
       "uses": [
-        { "to": "vnet", "label": "private endpoint" }
+        {
+          "to": "vnet",
+          "label": "private endpoint"
+        }
+      ],
+      "state": "existing",
+      "items": [
+        {
+          "name": "receipts",
+          "kind": "blob container",
+          "state": "new"
+        }
       ]
     },
     {
@@ -232,7 +356,14 @@
       "icon": "azure-service-bus",
       "group": "data",
       "detail": "Standard, queue booking-events",
-      "short": "sbns"
+      "short": "sbns",
+      "state": "new",
+      "items": [
+        {
+          "name": "booking-events",
+          "kind": "queue"
+        }
+      ]
     },
     {
       "id": "redis",
@@ -240,7 +371,8 @@
       "kind": "Azure Cache for Redis",
       "icon": "cache-redis",
       "group": "data",
-      "detail": "C1 Standard"
+      "detail": "C1 Standard",
+      "state": "new"
     },
     {
       "id": "cosmos",
@@ -250,7 +382,17 @@
       "group": "data",
       "detail": "NoSQL, serverless",
       "uses": [
-        { "to": "vnet", "label": "private endpoint" }
+        {
+          "to": "vnet",
+          "label": "private endpoint"
+        }
+      ],
+      "state": "new",
+      "items": [
+        {
+          "name": "daily-reports",
+          "kind": "container"
+        }
       ]
     },
     {
@@ -261,7 +403,31 @@
       "group": "shared",
       "detail": "Standard, RBAC",
       "uses": [
-        { "to": "vnet", "label": "private endpoint" }
+        {
+          "to": "vnet",
+          "label": "private endpoint"
+        }
+      ],
+      "state": "existing",
+      "items": [
+        {
+          "name": "sql-connection-string",
+          "kind": "secret"
+        },
+        {
+          "name": "credit-exchange-api-key",
+          "kind": "secret"
+        },
+        {
+          "name": "servicebus-connection-string",
+          "kind": "secret",
+          "state": "new"
+        },
+        {
+          "name": "cosmos-primary-key",
+          "kind": "secret",
+          "state": "new"
+        }
       ]
     },
     {
@@ -270,7 +436,8 @@
       "kind": "Managed identity",
       "icon": "managed-identities",
       "group": "shared",
-      "detail": "User-assigned"
+      "detail": "User-assigned",
+      "state": "existing"
     },
     {
       "id": "cr",
@@ -278,7 +445,24 @@
       "kind": "Container Registry",
       "icon": "container-registries",
       "group": "shared",
-      "detail": "Premium"
+      "detail": "Premium",
+      "state": "existing",
+      "items": [
+        {
+          "name": "hotel/api",
+          "kind": "image"
+        },
+        {
+          "name": "hotel/worker",
+          "kind": "image",
+          "state": "new"
+        },
+        {
+          "name": "hotel/reports-job",
+          "kind": "image",
+          "state": "new"
+        }
+      ]
     },
     {
       "id": "appi",
@@ -288,8 +472,12 @@
       "group": "shared",
       "detail": "Workspace-based",
       "uses": [
-        { "to": "log", "label": "stores in" }
-      ]
+        {
+          "to": "log",
+          "label": "stores in"
+        }
+      ],
+      "state": "existing"
     },
     {
       "id": "log",
@@ -297,7 +485,8 @@
       "kind": "Log Analytics workspace",
       "icon": "log-analytics-workspaces",
       "group": "shared",
-      "detail": "30-day retention"
+      "detail": "30-day retention",
+      "state": "existing"
     },
     {
       "id": "vnet",
@@ -305,7 +494,8 @@
       "kind": "Virtual network",
       "icon": "virtual-networks",
       "group": "net",
-      "detail": "10.40.0.0/16"
+      "detail": "10.40.0.0/16",
+      "state": "existing"
     }
   ]
 }

@@ -36,6 +36,7 @@ It is a sister to [Strata Docs](../stratadocs/). Strata explains how a system wo
 | **Agreeing on names before you deploy** | Many Azure names can't be changed later. Seeing all of them together is the quickest way to spot the one that doesn't fit. |
 | **Catching names Azure will reject** | A Key Vault name over 24 characters or a storage account with a hyphen fails at deploy time. Atlas flags it on the page. |
 | **Reviewing a planned setup** | Reviewers see the resource groups, what's in them and what depends on Key Vault or the database, without reading the Bicep. |
+| **Showing what a change adds** | Mark what is new and what already exists, down to new secrets and images, and hide the rest to see only the change. |
 | **Planning environments** | Switch between dev, test, staging and production to see the names in each. |
 | **Handing a setup to someone else** | Copy the whole thing as a tree or a list and paste it into a pull request, a ticket or a chat. |
 
@@ -65,6 +66,11 @@ Hover any resource to light up what it uses and what uses it. Click to keep the 
 The page opens in your system's theme, and the switch at the top right changes it. Each resource group keeps its own color in both.
 
 <img src="docs/images/dark.png" alt="The same Atlas Doc in dark mode" width="100%">
+
+### New and existing
+When a change adds to a setup that already runs, new resources get a dotted green outline and a New badge. New things inside an existing resource are listed too, such as new secrets in a Key Vault or new images in a container registry, and the resource says how many are new inside. Switch between All, New and Existing, and turn on "Hide the rest" to see only what the change creates.
+
+<img src="docs/images/new-only.png" alt="The New view with the rest hidden: two new container apps, three new data services, and the new secrets and images inside the existing Key Vault and registry" width="100%">
 
 ### Name checks
 A name close to its limit is noted in amber, such as "31 of 32 characters". A name that breaks a rule is flagged in red, right next to the name.

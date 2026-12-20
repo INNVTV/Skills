@@ -56,6 +56,7 @@ A subscription, group or resource that exists only in some environments lists th
 | `purpose` | no | One short line under the group name. |
 | `subscription` | no | The id of its subscription. Defaults to the first one. |
 | `color` | no | A hex color. Without it, groups take distinct colors in order. |
+| `state` | no | `new` for a resource group this change creates. See "New and existing" below. |
 | `environments` | no | See above. |
 
 ## Resources
@@ -72,7 +73,20 @@ A subscription, group or resource that exists only in some environments lists th
 | `uses` | no | What this resource connects to: `[{ "to": "<resource id>", "label": "secrets" }]`. Keep labels to one or two words. Include every connection, shared ones such as telemetry and private endpoints too. |
 | `short` | no | The label used on "uses" tags that point at this resource, when the id is not a good label. |
 | `rule` | no | Overrides the naming rule for this resource: `{ "min": 3, "max": 24, "chars": "lower-alnum" }`. Use it for a service that `naming-rules.json` does not cover. |
+| `state` | no | `new` for a resource this change creates, `existing` for one that is already deployed. See below. |
+| `items` | no | Named things inside the resource that matter to the change: `[{ "name": "cosmos-primary-key", "kind": "secret", "state": "new" }]`. See below. |
 | `environments` | no | See above. |
+
+## New and existing
+
+Use this when the doc describes a change to a setup that is partly deployed: a new feature, a new service, a migration. Leave it out for a setup that is all new or all existing, and the page shows no extra controls.
+
+- Set `"state": "new"` on each resource and resource group the change creates, and `"state": "existing"` on the rest. Once any `state` is present, anything without one counts as existing.
+- Use `items` for new things inside an existing resource: secrets in a Key Vault, images or repositories in a Container Registry, queues and topics in a Service Bus namespace, containers in a storage account or Cosmos DB account, databases on a server, app settings on an app. Each item has a `name`, an optional `kind` (one or two words, such as "secret" or "image") and an optional `state`. A plain string is an item with only a name. `{env}` works in item names.
+- List the existing items too when they give the new ones context, but keep each list short. An item is a name, never a value: do not put secret values, keys or connection strings in the model.
+- Items inside a new resource are new without saying so.
+
+On the page, new resources, groups and items have a dotted green outline and a New badge, and an existing resource with new items shows "2 new inside". The All, New and Existing control dims everything else, and "Hide the rest" hides it instead. New shows the new resources plus the existing resources that gain new items. The copy buttons include items under their resource and follow what is hidden, so "New" with "Hide the rest" copies exactly what the change adds.
 
 ## What the build checks
 

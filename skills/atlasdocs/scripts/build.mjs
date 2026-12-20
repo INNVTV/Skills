@@ -54,11 +54,20 @@ function checkNamed(kind, x) {
 const unique = (kind, list) => { const seen = new Set(); for (const x of list) { if (seen.has(x.id)) errors.push(`duplicate ${kind} id "${x.id}"`); seen.add(x.id); } return seen; };
 subs.forEach(s => checkNamed('subscription', s)); groups.forEach(g => checkNamed('group', g)); res.forEach(r => checkNamed('resource', r));
 const subIds = unique('subscription', subs), groupIds = unique('group', groups), resIds = unique('resource', res);
+const STATES = ['new', 'existing'];
+for (const g of groups) if (g.state && !STATES.includes(g.state)) errors.push(`group "${g.id}" has state "${g.state}" (use new or existing)`);
 for (const g of groups) if (g.subscription && !subIds.has(g.subscription)) errors.push(`group "${g.id}" is in missing subscription "${g.subscription}"`);
 for (const r of res) {
   if (!groupIds.has(r.group)) errors.push(`resource "${r.id}" is in missing group "${r.group}"`);
   if (!r.kind) errors.push(`resource "${r.id}" has no kind (the service name shown under its name)`);
   if (r.parent && !resIds.has(r.parent)) errors.push(`resource "${r.id}" has missing parent "${r.parent}"`);
+  if (r.state && !STATES.includes(r.state)) errors.push(`resource "${r.id}" has state "${r.state}" (use new or existing)`);
+  if (r.items && !Array.isArray(r.items)) errors.push(`resource "${r.id}" has items that are not a list`);
+  for (const i of Array.isArray(r.items) ? r.items : []) {
+    if (typeof i === 'string') continue;
+    if (!i || !i.name) errors.push(`resource "${r.id}" has an item without a name`);
+    else if (i.state && !STATES.includes(i.state)) errors.push(`item "${i.name}" in resource "${r.id}" has state "${i.state}" (use new or existing)`);
+  }
   for (const u of r.uses || []) {
     if (!resIds.has(u.to)) errors.push(`resource "${r.id}" uses missing resource "${u.to}"`);
     if (u.to === r.id) errors.push(`resource "${r.id}" uses itself`);
