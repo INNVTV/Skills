@@ -54,6 +54,8 @@ The skill never hand-writes the page. Every Atlas Doc runs on the same engine, s
 
 All of these come from the [worked example](examples/cloud-city-hotel.atlas.html), a hotel booking system for Cloud City with 21 resources in 6 resource groups. Download it and open it in a browser to try it.
 
+The same system is documented as a [Strata Doc](../stratadocs/examples/cloud-city-hotel.html), which shows how it works: who uses it, how a booking flows through it, and what the worker and the reports job do.
+
 ### Highlight what's connected
 Hover any resource to light up what it uses and what uses it. Click to keep the highlight. Here Key Vault is selected, and the five apps that read secrets from it stay lit along with the network it sits on.
 

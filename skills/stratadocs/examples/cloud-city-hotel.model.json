@@ -1,0 +1,737 @@
+{
+  "meta": {
+    "title": "Cloud City Hotel",
+    "subtitle": "Strata Doc",
+    "version": "1.0",
+    "updated": "2026-12-20",
+    "rootLabel": "Context",
+    "theme": "dark"
+  },
+  "tags": [
+    {
+      "id": "public",
+      "label": "Public-facing",
+      "group": "Exposure",
+      "color": "#e0a447"
+    },
+    {
+      "id": "internal",
+      "label": "Internal only",
+      "group": "Exposure",
+      "color": "#9a7be0"
+    },
+    {
+      "id": "pii",
+      "label": "Holds guest data",
+      "group": "Data",
+      "color": "#f06a6a"
+    },
+    {
+      "id": "rg-edge",
+      "label": "edge-rg",
+      "group": "Resource group",
+      "color": "#4a9ad8"
+    },
+    {
+      "id": "rg-web",
+      "label": "web-rg",
+      "group": "Resource group",
+      "color": "#2fb5a8"
+    },
+    {
+      "id": "rg-apps",
+      "label": "apps-rg",
+      "group": "Resource group",
+      "color": "#8bc34a"
+    },
+    {
+      "id": "rg-data",
+      "label": "data-rg",
+      "group": "Resource group",
+      "color": "#d86aa6"
+    }
+  ],
+  "objects": [
+    {
+      "id": "guest",
+      "name": "Guest",
+      "type": "person",
+      "tags": [
+        "public"
+      ],
+      "description": "Travelers who search for rooms and book a stay in Cloud City."
+    },
+    {
+      "id": "staff",
+      "name": "Hotel Staff",
+      "type": "person",
+      "tags": [
+        "internal"
+      ],
+      "description": "Front desk and managers who handle bookings and read the daily reports."
+    },
+    {
+      "id": "hotel",
+      "name": "Cloud City Hotel",
+      "type": "system",
+      "tags": [
+        "public"
+      ],
+      "description": "The booking system for a hotel on Bespin: a public site, a staff portal, and the services behind them.",
+      "detail": "Everything here runs in one Azure subscription, split into resource groups for edge, web, apps, data, shared services and network.\n\nThis doc shows how the system works. Its sister Atlas Doc shows what gets created in Azure and what each resource is called. Secrets, the container registry, monitoring and the network are in the Atlas Doc and are left out here to keep the picture about behavior.",
+      "owner": "Hotel Platform team"
+    },
+    {
+      "id": "payments",
+      "name": "Credit Exchange",
+      "type": "system",
+      "technology": "Payment provider API",
+      "description": "Takes card and Imperial credit payments for bookings.",
+      "external": true
+    },
+    {
+      "id": "entra",
+      "name": "Entra ID",
+      "type": "system",
+      "technology": "Microsoft Entra ID",
+      "description": "Company identity provider for staff sign-in.",
+      "external": true,
+      "links": [
+        {
+          "label": "Entra ID docs",
+          "url": "https://learn.microsoft.com/entra/identity/"
+        }
+      ]
+    },
+    {
+      "id": "afd",
+      "name": "Front Door",
+      "type": "app",
+      "parent": "hotel",
+      "technology": "Azure Front Door + WAF",
+      "tags": [
+        "public",
+        "rg-edge"
+      ],
+      "description": "The public entry point. Routes the site to the Booking Site and /api to the Booking API, behind a web application firewall.",
+      "detail": "Azure resource: `cloudcity-hotel-afd-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "web",
+      "name": "Booking Site",
+      "type": "app",
+      "parent": "hotel",
+      "technology": "App Service, Node 22",
+      "tags": [
+        "public",
+        "rg-web"
+      ],
+      "description": "The public website where guests search for rooms and book.",
+      "detail": "Azure resource: `cloudcity-hotel-web-app-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "admin",
+      "name": "Staff Portal",
+      "type": "app",
+      "parent": "hotel",
+      "technology": "App Service, .NET 9",
+      "tags": [
+        "internal",
+        "rg-web"
+      ],
+      "description": "Where staff look up and change bookings and read the daily reports.",
+      "detail": "Azure resource: `cloudcity-hotel-admin-app-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "api",
+      "name": "Booking API",
+      "type": "app",
+      "parent": "hotel",
+      "technology": "Container App, REST",
+      "tags": [
+        "internal",
+        "rg-apps"
+      ],
+      "description": "The one place that owns booking rules. Both sites call it.",
+      "detail": "Scales from 1 to 10 replicas with traffic.\n\nAzure resource: `cloudcity-hotel-api-ca-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "worker",
+      "name": "Booking Worker",
+      "type": "app",
+      "parent": "hotel",
+      "technology": "Container App, event-driven",
+      "tags": [
+        "internal",
+        "rg-apps"
+      ],
+      "description": "Wakes up when a booking event arrives, writes the receipt and confirms the booking.",
+      "detail": "Scales on the length of the queue, down to zero when it is empty.\n\nAzure resource: `cloudcity-hotel-worker-ca-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "job",
+      "name": "Reports Job",
+      "type": "app",
+      "parent": "hotel",
+      "technology": "Container Apps job, scheduled",
+      "tags": [
+        "internal",
+        "rg-apps"
+      ],
+      "description": "Runs once a day and turns yesterday's bookings into the daily reports.",
+      "detail": "Starts at 06:00 UTC, runs to completion and stops.\n\nAzure resource: `cloudcity-hotel-reports-caj-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "events",
+      "name": "Booking Events",
+      "type": "store",
+      "parent": "hotel",
+      "technology": "Service Bus queue",
+      "tags": [
+        "rg-data"
+      ],
+      "description": "A queue of things that happened to bookings, so slow work stays out of the guest's request.",
+      "detail": "Queue name: `booking-events`.\n\nAzure resource: `cloudcity-hotel-sbns-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "sqldb",
+      "name": "Bookings DB",
+      "type": "store",
+      "parent": "hotel",
+      "technology": "Azure SQL Database",
+      "tags": [
+        "pii",
+        "rg-data"
+      ],
+      "description": "Rooms, rates, guests and every booking. The system of record.",
+      "detail": "Azure resource: `cloudcity-hotel-bookings-sqldb-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "redis",
+      "name": "Availability Cache",
+      "type": "store",
+      "parent": "hotel",
+      "technology": "Azure Cache for Redis",
+      "tags": [
+        "rg-data"
+      ],
+      "description": "Short-lived room availability, so searches don't hit the database every time.",
+      "detail": "Azure resource: `cloudcity-hotel-redis-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "cosmos",
+      "name": "Reports Store",
+      "type": "store",
+      "parent": "hotel",
+      "technology": "Cosmos DB, serverless",
+      "tags": [
+        "rg-data"
+      ],
+      "description": "Daily occupancy and revenue reports, one document per day.",
+      "detail": "Azure resource: `cloudcity-hotel-cosmos-prd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "st",
+      "name": "Receipts Storage",
+      "type": "store",
+      "parent": "hotel",
+      "technology": "Azure Blob Storage",
+      "tags": [
+        "pii",
+        "rg-data"
+      ],
+      "description": "Receipt PDFs, one per confirmed booking.",
+      "detail": "Azure resource: `cloudcityhotelstprd`. See the Atlas Doc for the full resource layout."
+    },
+    {
+      "id": "availability",
+      "name": "Availability",
+      "type": "component",
+      "parent": "api",
+      "technology": "Endpoint group",
+      "description": "Answers room searches for a date range, from the cache when it can.",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/example/cloudcity-hotel/tree/main/src/Api/Availability"
+        }
+      ]
+    },
+    {
+      "id": "reservations",
+      "name": "Reservations",
+      "type": "component",
+      "parent": "api",
+      "technology": "Endpoint group",
+      "description": "Creates, changes and cancels bookings, and enforces the booking rules.",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/example/cloudcity-hotel/tree/main/src/Api/Reservations"
+        }
+      ]
+    },
+    {
+      "id": "payclient",
+      "name": "Payments Client",
+      "type": "component",
+      "parent": "api",
+      "technology": "HTTP client",
+      "description": "Authorizes and captures payment with the Credit Exchange."
+    },
+    {
+      "id": "publisher",
+      "name": "Event Publisher",
+      "type": "component",
+      "parent": "api",
+      "technology": "Service Bus SDK",
+      "description": "Publishes a booking event after each change is saved."
+    },
+    {
+      "id": "reports",
+      "name": "Reports Reader",
+      "type": "component",
+      "parent": "api",
+      "technology": "Endpoint group",
+      "description": "Serves the daily reports to the Staff Portal."
+    },
+    {
+      "id": "loyalty",
+      "name": "Loyalty Points",
+      "type": "component",
+      "parent": "api",
+      "technology": "Endpoint group",
+      "description": "Awards points for completed stays. Planned for next season.",
+      "status": "future"
+    }
+  ],
+  "connections": [
+    {
+      "id": "c-guest-afd",
+      "from": "guest",
+      "to": "afd",
+      "label": "Browses and books",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-afd-web",
+      "from": "afd",
+      "to": "web",
+      "label": "Routes the site",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-afd-api",
+      "from": "afd",
+      "to": "api",
+      "label": "Routes /api",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-web-avail",
+      "from": "web",
+      "to": "availability",
+      "label": "Searches rooms",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-web-res",
+      "from": "web",
+      "to": "reservations",
+      "label": "Creates bookings",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-staff-admin",
+      "from": "staff",
+      "to": "admin",
+      "label": "Manages bookings, reads reports",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-admin-entra",
+      "from": "admin",
+      "to": "entra",
+      "label": "Signs staff in",
+      "technology": "OIDC"
+    },
+    {
+      "id": "c-admin-res",
+      "from": "admin",
+      "to": "reservations",
+      "label": "Changes bookings",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-admin-reports",
+      "from": "admin",
+      "to": "reports",
+      "label": "Reads daily reports",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-avail-redis",
+      "from": "availability",
+      "to": "redis",
+      "label": "Reads cached availability",
+      "technology": "Redis"
+    },
+    {
+      "id": "c-avail-sql",
+      "from": "availability",
+      "to": "sqldb",
+      "label": "Reads rooms and rates",
+      "technology": "SQL"
+    },
+    {
+      "id": "c-res-sql",
+      "from": "reservations",
+      "to": "sqldb",
+      "label": "Saves bookings",
+      "technology": "SQL"
+    },
+    {
+      "id": "c-res-pay",
+      "from": "reservations",
+      "to": "payclient",
+      "label": "Takes payment"
+    },
+    {
+      "id": "c-pay-ext",
+      "from": "payclient",
+      "to": "payments",
+      "label": "Authorizes payment",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "c-res-pub",
+      "from": "reservations",
+      "to": "publisher",
+      "label": "Announces the change"
+    },
+    {
+      "id": "c-pub-events",
+      "from": "publisher",
+      "to": "events",
+      "label": "Publishes booking events",
+      "technology": "AMQP"
+    },
+    {
+      "id": "c-reports-cosmos",
+      "from": "reports",
+      "to": "cosmos",
+      "label": "Reads reports",
+      "technology": "Cosmos SDK"
+    },
+    {
+      "id": "c-loyalty-sql",
+      "from": "loyalty",
+      "to": "sqldb",
+      "label": "Reads completed stays",
+      "technology": "SQL",
+      "status": "future"
+    },
+    {
+      "id": "c-worker-events",
+      "from": "worker",
+      "to": "events",
+      "label": "Consumes booking events",
+      "technology": "AMQP"
+    },
+    {
+      "id": "c-worker-st",
+      "from": "worker",
+      "to": "st",
+      "label": "Writes receipts",
+      "technology": "Blob SDK"
+    },
+    {
+      "id": "c-worker-sql",
+      "from": "worker",
+      "to": "sqldb",
+      "label": "Marks bookings confirmed",
+      "technology": "SQL"
+    },
+    {
+      "id": "c-job-sql",
+      "from": "job",
+      "to": "sqldb",
+      "label": "Reads yesterday's bookings",
+      "technology": "SQL"
+    },
+    {
+      "id": "c-job-cosmos",
+      "from": "job",
+      "to": "cosmos",
+      "label": "Writes daily reports",
+      "technology": "Cosmos SDK"
+    }
+  ],
+  "flows": [
+    {
+      "id": "book",
+      "name": "A guest books a room",
+      "scope": "hotel",
+      "description": "From the guest's click to a confirmed booking with a receipt.",
+      "steps": [
+        {
+          "connection": "c-guest-afd",
+          "text": "The guest picks dates and a room on the booking site. Every request enters through Front Door."
+        },
+        {
+          "connection": "c-afd-web",
+          "text": "Front Door checks the request against the firewall rules and routes it to the Booking Site."
+        },
+        {
+          "connection": "c-web-avail",
+          "text": "The site asks the Booking API which rooms are free."
+        },
+        {
+          "connection": "c-avail-redis",
+          "text": "The API answers from the Availability Cache when it can."
+        },
+        {
+          "connection": "c-web-res",
+          "text": "The guest confirms, and the site asks the API to create the booking."
+        },
+        {
+          "connection": "c-pay-ext",
+          "text": "The API takes payment through the Credit Exchange."
+        },
+        {
+          "connection": "c-res-sql",
+          "text": "The booking is saved in the Bookings DB."
+        },
+        {
+          "connection": "c-pub-events",
+          "text": "The API publishes a booking event and answers the guest straight away."
+        },
+        {
+          "connection": "c-worker-events",
+          "reverse": true,
+          "text": "The event wakes the Booking Worker."
+        },
+        {
+          "connection": "c-worker-st",
+          "text": "The worker writes the receipt PDF."
+        },
+        {
+          "connection": "c-worker-sql",
+          "text": "The worker marks the booking confirmed."
+        }
+      ]
+    },
+    {
+      "id": "inside-api",
+      "name": "Inside a booking request",
+      "scope": "api",
+      "description": "What the Booking API does when the site asks it to create a booking.",
+      "steps": [
+        {
+          "connection": "c-web-avail",
+          "text": "The site searches for free rooms."
+        },
+        {
+          "connection": "c-avail-redis",
+          "text": "Availability checks the cache first."
+        },
+        {
+          "connection": "c-avail-sql",
+          "text": "On a miss it reads rooms and rates from the database."
+        },
+        {
+          "connection": "c-web-res",
+          "text": "The site asks Reservations to create the booking."
+        },
+        {
+          "connection": "c-res-pay",
+          "text": "Reservations asks the Payments Client to take payment."
+        },
+        {
+          "connection": "c-pay-ext",
+          "text": "The Payments Client authorizes it with the Credit Exchange."
+        },
+        {
+          "connection": "c-res-sql",
+          "text": "The booking is saved."
+        },
+        {
+          "connection": "c-res-pub",
+          "text": "Reservations hands the change to the Event Publisher."
+        },
+        {
+          "connection": "c-pub-events",
+          "text": "A booking event goes onto the queue for the worker."
+        }
+      ]
+    },
+    {
+      "id": "daily-report",
+      "name": "The daily report",
+      "scope": "hotel",
+      "description": "How yesterday's bookings become the report staff read each morning.",
+      "steps": [
+        {
+          "connection": "c-job-sql",
+          "text": "At 06:00 UTC the Reports Job starts and reads yesterday's bookings."
+        },
+        {
+          "connection": "c-job-cosmos",
+          "text": "It writes one report document for the day, then stops."
+        },
+        {
+          "connection": "c-staff-admin",
+          "text": "Staff open the reports page in the Staff Portal."
+        },
+        {
+          "connection": "c-admin-reports",
+          "text": "The portal asks the Booking API for the report."
+        },
+        {
+          "connection": "c-reports-cosmos",
+          "text": "The API reads it from the Reports Store."
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "root": {
+      "guest": [
+        0,
+        0
+      ],
+      "staff": [
+        2.2,
+        0
+      ],
+      "hotel": [
+        1.1,
+        1.25
+      ],
+      "payments": [
+        0,
+        2.5
+      ],
+      "entra": [
+        2.2,
+        2.5
+      ]
+    },
+    "hotel": {
+      "guest": [
+        0,
+        -1.3
+      ],
+      "staff": [
+        3.0,
+        -1.3
+      ],
+      "afd": [
+        0,
+        0
+      ],
+      "web": [
+        1.3,
+        0
+      ],
+      "admin": [
+        3.0,
+        0
+      ],
+      "entra": [
+        4.3,
+        0
+      ],
+      "payments": [
+        -1.3,
+        1.3
+      ],
+      "api": [
+        1.3,
+        1.3
+      ],
+      "events": [
+        2.7,
+        1.3
+      ],
+      "worker": [
+        4.0,
+        1.3
+      ],
+      "redis": [
+        0,
+        2.6
+      ],
+      "cosmos": [
+        1.3,
+        2.6
+      ],
+      "sqldb": [
+        2.7,
+        2.6
+      ],
+      "st": [
+        4.0,
+        2.6
+      ],
+      "job": [
+        2.0,
+        3.9
+      ]
+    },
+    "api": {
+      "web": [
+        0.7,
+        -1.3
+      ],
+      "admin": [
+        3.0,
+        -1.3
+      ],
+      "loyalty": [
+        -1.4,
+        0
+      ],
+      "availability": [
+        0,
+        0
+      ],
+      "reservations": [
+        1.5,
+        0
+      ],
+      "reports": [
+        4.6,
+        0
+      ],
+      "payclient": [
+        2.1,
+        1.3
+      ],
+      "publisher": [
+        3.3,
+        1.3
+      ],
+      "redis": [
+        -0.6,
+        2.6
+      ],
+      "sqldb": [
+        0.6,
+        2.6
+      ],
+      "payments": [
+        2.1,
+        2.6
+      ],
+      "events": [
+        3.3,
+        2.6
+      ],
+      "cosmos": [
+        4.6,
+        2.6
+      ]
+    }
+  }
+}

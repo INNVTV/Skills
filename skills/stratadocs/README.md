@@ -145,6 +145,12 @@ Dark is the default. One click switches to light. On phones, the panels slide ov
 <img src="docs/images/mobile.png" alt="Mobile layout with the details bottom sheet" width="25%">
 </p>
 
+
+### A second example, shared with Atlas Docs
+[Cloud City Hotel](examples/cloud-city-hotel.html) is a hotel booking system on Azure with three levels and three flows, including an event-driven worker and a scheduled reports job. The same system is the worked example for [Atlas Docs](../atlasdocs/), so you can see the two side by side: this Strata Doc shows how the system works, and the [Atlas Doc](../atlasdocs/examples/cloud-city-hotel.atlas.html) shows what gets created in Azure and what each resource is called. Each app and store names its Azure resource in the details drawer.
+
+<img src="docs/images/cloud-city-level-2.png" alt="Inside Cloud City Hotel: Front Door, Booking Site, Staff Portal, Booking API, Booking Events, Booking Worker, Reports Job and four data stores" width="100%">
+
 ## Reading a Strata Doc
 
 | Do this | To |
@@ -249,7 +255,9 @@ stratadocs/
 │   └── discovery.md              How to find the architecture in a codebase or interview
 ├── examples/
 │   ├── photo-selects.model.json  A complete model with 3 levels, 3 flows, tags and every status
-│   └── photo-selects.html        The built doc
+│   ├── photo-selects.html        The built doc
+│   ├── cloud-city-hotel.model.json  A second model, the same system as the Atlas Docs example
+│   └── cloud-city-hotel.html     The built doc
 └── docs/images/                  README visuals
 ```
 
