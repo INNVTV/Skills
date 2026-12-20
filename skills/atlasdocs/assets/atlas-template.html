@@ -18,12 +18,13 @@ header>div:first-child{flex:1 1 300px}
 h1{font:600 clamp(28px,3.8vw,42px)/1.05 'Space Grotesk',sans-serif;margin:0}
 header p{margin:8px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
 header p b{color:var(--ink);font-weight:500}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.ctl .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}.ctl .row:empty{display:none}
 .btn,#env{font:500 13px Inter,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:6px;height:28px;padding:0 10px;cursor:pointer}
 #env{font-family:'JetBrains Mono',monospace;padding:0 4px}.ctl label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}.ctl label[hidden]{display:none}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#toast{font-size:13px;color:var(--mute);flex-basis:100%;text-align:right;min-height:21px}
+#toast{font-size:13px;color:var(--mute);text-align:right;min-height:21px}
 #theme{position:relative;width:52px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
 #theme svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
 #theme i{position:absolute;top:2px;left:2px;width:24px;height:22px;border-radius:11px;background:var(--card);border:1px solid var(--line);transition:transform .2s}
@@ -72,7 +73,7 @@ footer p{margin:0 0 6px;max-width:90ch}
 .sw{font:500 13px Inter,sans-serif;color:var(--ink);display:inline-flex;gap:8px;align-items:center;cursor:pointer;background:none;border:0;padding:0;height:28px}
 .sw i{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;transition:background .2s}
 .sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:var(--card);transition:transform .2s}
-.sw[aria-checked=true] i{background:var(--new)}.sw[aria-checked=true] i::after{transform:translateX(14px)}
+.sw[aria-checked=true] i{background:var(--ink)}.sw[aria-checked=true] i::after{transform:translateX(14px)}
 .sw:disabled{opacity:.45;cursor:default}
 </style>
 </head>
@@ -85,11 +86,15 @@ footer p{margin:0 0 6px;max-width:90ch}
 <p id="summary"></p>
 </div>
 <div class="ctl">
-<label for="env" id="envl" hidden>Environment<select id="env"></select></label>
-<span id="stc" hidden><span class="seg" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="new" aria-pressed="false">New</button><button data-f="existing" aria-pressed="false">Existing</button></span><button class="sw" id="hideo" role="switch" aria-checked="false" disabled><i></i>Hide the rest</button></span>
+<div class="row">
 <button class="btn pri" id="cmd">Copy Markdown tree</button>
 <button class="btn" id="ctxt">Copy text list</button>
 <button id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><i></i></button>
+</div>
+<div class="row">
+<label for="env" id="envl" hidden>Environment<select id="env"></select></label>
+<span id="stc" hidden><span class="seg" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="new" aria-pressed="false">New</button><button data-f="existing" aria-pressed="false">Existing</button></span><button class="sw" id="hideo" role="switch" aria-checked="false" disabled><i></i>Hide the rest</button></span>
+</div>
 <span id="toast" aria-live="polite"></span>
 </div>
 </header>

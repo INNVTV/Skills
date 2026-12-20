@@ -214,7 +214,7 @@ svg.canvas { width: 100%; height: 100%; display: block; touch-action: none; user
 .scene .node, .scene .edge { transition: opacity .22s ease-out; }
 .scene.dimmed .node:not(.lit), .scene.dimmed .edge:not(.lit) { opacity: .25; }
 .flowdot { fill: var(--accent-strong); filter: drop-shadow(0 0 6px var(--accent-strong)); }
-.flowdot.open { fill: var(--bg); stroke: var(--accent-strong); stroke-width: 3; }
+.flowdot.open { fill: var(--bg); stroke: var(--accent-strong); stroke-width: 2.2; }
 .stepno circle { fill: var(--accent); }
 .stepno text { fill: var(--accent-ink); font-size: 11px; font-weight: 700; }
 
@@ -335,8 +335,8 @@ svg.canvas { width: 100%; height: 100%; display: block; touch-action: none; user
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--edge)"/></marker>
           <marker id="arrowHot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--edge-hot)"/></marker>
-          <marker id="arrowOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1.5,1L9,5L1.5,9" fill="none" stroke="var(--edge)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
-          <marker id="arrowOpenHot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1.5,1L9,5L1.5,9" fill="none" stroke="var(--edge-hot)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <marker id="arrowOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M3.6,0.6L9,5L3.6,9.4" fill="none" stroke="var(--edge)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <marker id="arrowOpenHot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M3.6,0.6L9,5L3.6,9.4" fill="none" stroke="var(--edge-hot)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></marker>
         </defs>
         <g id="camera"><g class="scene" id="scene"></g></g>
       </svg>
@@ -1454,7 +1454,7 @@ let dotRaf = 0;
 function animateDot(pathEl, reverse, open) {
   cancelAnimationFrame(dotRaf);
   const len = pathEl.getTotalLength(); if (!len) return;
-  const dot = sv('circle', { r: open ? 5.5 : 6, class: 'flowdot' + (open ? ' open' : '') }); $('overlay').append(dot);   // a ring for a read, like the open arrowhead
+  const dot = sv('circle', { r: open ? 7 : 6, class: 'flowdot' + (open ? ' open' : '') }); $('overlay').append(dot);   // a ring for a read, like the open arrowhead
   if (reduceMotion) { const p = pathEl.getPointAtLength(reverse ? len * .35 : len * .65); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); return; }
   const dur = Math.min(1600, 500 + len * 2); let t0 = null;
   const tick = ts => {
@@ -1605,7 +1605,7 @@ function renderLegend() {
   const used = new Set(M.objects.map(o => o.type));
   Object.entries(TYPES).forEach(([k, t]) => { if (!used.has(k)) return; const s = el('span'); const i = el('i'); i.style.background = `var(${t.color})`; s.append(i, document.createTextNode(t.label)); lg.append(s); });
   const s = el('span'); const i = el('i'); i.style.background = 'var(--t-external)'; s.append(i, document.createTextNode('External / outside view')); lg.append(s);
-  const arrow = open => { const w = el('span', { class: 'wide' }); w.innerHTML = '<svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M1,5H' + (open ? 28 : 22) + '" stroke="var(--edge)" stroke-width="1.6"/>' + (open ? '<path d="M22,1.2L28.5,5L22,8.8" fill="none" stroke="var(--edge)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' : '<path d="M21,1L29,5L21,9z" fill="var(--edge)"/>') + '</svg>'; return w; };
+  const arrow = open => { const w = el('span', { class: 'wide' }); w.innerHTML = '<svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M1,5H' + (open ? 28 : 22) + '" stroke="var(--edge)" stroke-width="1.6"/>' + (open ? '<path d="M23.5,0.8L28.5,5L23.5,9.2" fill="none" stroke="var(--edge)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>' : '<path d="M21,1L29,5L21,9z" fill="var(--edge)"/>') + '</svg>'; return w; };
   const a1 = arrow(false); a1.append(document.createTextNode('Calls and sends data')); lg.append(a1);
   if (M.connections.some(c => c.data === 'pull')) { const a2 = arrow(true); a2.append(document.createTextNode('Calls and reads data back')); lg.append(a2); }
   lg.append(el('span', { class: 'wide note' }, 'Arrows point at what is called. The moving dashes and the flow dot show which way the data travels. Long dashes are a write and dots are a read. In a flow, a ring instead of a dot marks a read.'));
