@@ -44,7 +44,7 @@ This is the spec that `assets/strata-template.html` implements. Use it to check 
 | Tag chip | Toggles an overlay. While any chip is on, cards with a matching tag (or status) stay lit and the rest fade to 25%. Chips combine with OR. |
 | Flow in the left rail | **Must:** navigate to the flow's scope and open the flow bar at step 1. |
 | Flow bar | Shows the flow name, Prev, Play/Pause, Next, Close, a caption (`n. step text`) and numbered step buttons. Play advances every 2.6s and stops at the end. The left and right arrow keys step, and Space plays or pauses. |
-| Active step | **Must:** the step's two cards are lit and raised, and everything else fades. The matching edge is hot, and a glowing **dot travels along it** from source to target, looping. On a `pull` connection the dot starts at the store and ends at the reader, unless the step sets `reverse`. A numbered badge sits near the start of the edge. If no edge exists, a temporary dashed accent edge is drawn. |
+| Active step | **Must:** the step's two cards are lit and raised, and everything else fades. The matching edge is hot, and a glowing **dot travels along it** from source to target, looping. On a `pull` connection the dot starts at the store and ends at the reader, unless the step sets `reverse`. On a `pull` connection the dot is a **ring** (open circle), matching the open arrowhead. A numbered badge sits near the start of the edge. If no edge exists, a temporary dashed accent edge is drawn. |
 | Touch | A tap selects and opens the drawer, which keeps the focus. A tap on an edge shows its tooltip. Drag pans. Double-tap zooms in. |
 
 ## Drawer contents

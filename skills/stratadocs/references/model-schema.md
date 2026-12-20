@@ -87,7 +87,7 @@ The arrow always points at the thing being called, so `Booking API → Bookings 
 | `data` | Arrowhead | Moving dashes and the flow dot |
 |---|---|---|
 | `push` | solid | travel from `from` to `to` |
-| `pull` | open | travel from `to` back to `from` |
+| `pull` | open | travel from `to` back to `from`, and the flow dot is a ring |
 | `both` | solid | pulse both ways |
 
 Set `data` on every connection to or from a store, queue or outside system where the direction matters. If you leave it out, the engine reads the label: a label that starts with reads, loads, fetches, gets, pulls, polls, queries, looks up, checks, consumes, receives, downloads or subscribes is a `pull`, a label such as "Reads and updates stock" is `both`, and anything else is a `push`. An explicit `data` always wins.

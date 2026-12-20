@@ -110,7 +110,7 @@ People, the systems being documented, and external systems, shown gray and dashe
 ### Hover focus
 Hovering a card lifts it, turns its connections into flowing blue dashes, and fades everything unrelated to 25%. Hovering a connection shows every underlying relationship in a tooltip.
 
-Arrows point at the thing being called. A solid arrowhead means the caller sends data, and an open one means it reads data back. The moving dashes follow the data, so a read flows from the database to the reader and never looks like a write.
+Arrows point at the thing being called. A solid arrowhead means the caller sends data, and an open one means it reads data back. The moving dashes follow the data, so a read flows from the database to the reader and never looks like a write. In a flow, a read's dot is a ring.
 
 <img src="docs/images/hover-focus.png" alt="Selects Share hovered: its connections glow and animate while unrelated cards fade" width="100%">
 
