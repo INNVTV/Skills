@@ -198,12 +198,14 @@ svg.canvas { width: 100%; height: 100%; display: block; touch-action: none; user
 .edge .lbl-bg { fill: var(--bg); opacity: .92; }
 .edge .lbl { fill: var(--text-2); font-size: 11px; }
 .edge .lbl-tech { fill: var(--muted); font-size: 10px; }
-.edge.hot .line { stroke: var(--edge-hot); stroke-width: 2.4; stroke-dasharray: 7 6; animation: flowdash .7s linear infinite; }
+.edge.hot .line { stroke: var(--edge-hot); stroke-width: 3; stroke-dasharray: 11 6; animation: flowdash .8s linear infinite; }
+.edge.hot.read .line { stroke-dasharray: .1 7; stroke-linecap: round; stroke-width: 2.6; animation-name: flowdots; animation-duration: .5s; }
+@keyframes flowdots { to { stroke-dashoffset: -7.1; } }
 .edge.hot .lbl { fill: var(--text); }
 .edge.hot.rev .line { animation-direction: reverse; }
 .edge.hot.both .line { animation: flowboth 1.8s ease-in-out infinite alternate; }
-@keyframes flowboth { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -26; } }
-@keyframes flowdash { to { stroke-dashoffset: -13; } }
+@keyframes flowboth { from { stroke-dashoffset: 34; } to { stroke-dashoffset: -34; } }
+@keyframes flowdash { to { stroke-dashoffset: -17; } }
 .boundary rect { fill: none; stroke: var(--line-strong); stroke-dasharray: 8 6; stroke-width: 1.4; }
 .boundary text { fill: var(--muted); font-size: 12px; letter-spacing: .08em; }
 .boundary .bname { fill: var(--text-2); font-weight: 500; letter-spacing: .02em; font-size: 13px; }
@@ -1217,11 +1219,11 @@ function applyHighlight() {
   const lines = [...edgeEls].filter(g => g.querySelector('.line'));
   const labelOf = key => scene.querySelector(`.edge-label[data-key="${CSS.escape(key)}"]`);
   nodeEls.forEach(n => n.classList.remove('lit', 'lit-self', 'selected'));
-  edgeEls.forEach(e => { e.classList.remove('lit', 'hot', 'rev', 'both'); const l = e.querySelector('.line'); swapMarkers(l, false); });
+  edgeEls.forEach(e => { e.classList.remove('lit', 'hot', 'rev', 'both', 'read'); const l = e.querySelector('.line'); swapMarkers(l, false); });
   $('overlay').textContent = '';
   let dim = false;
   const litNode = id => scene.querySelector(`.node[data-id="${CSS.escape(id)}"]`)?.classList.add('lit');
-  const hotEdge = (ge, rev) => { ge.classList.add('lit', 'hot'); if (rev === 'both') ge.classList.add('both'); else if (rev) ge.classList.add('rev'); swapMarkers(ge.querySelector('.line'), true); labelOf(ge._edge.key)?.classList.add('lit', 'hot'); };
+  const hotEdge = (ge, rev, read) => { ge.classList.add('lit', 'hot'); if (read) ge.classList.add('read'); if (rev === 'both') ge.classList.add('both'); else if (rev) ge.classList.add('rev'); swapMarkers(ge.querySelector('.line'), true); labelOf(ge._edge.key)?.classList.add('lit', 'hot'); };
   if (S.flow) {
     dim = true;
     const st = S.flow.steps[S.step];
@@ -1230,14 +1232,14 @@ function applyHighlight() {
       [a, b].forEach(x => x && litNode(x));
       [a, b].forEach(x => x && scene.querySelector(`.node[data-id="${CSS.escape(x)}"]`)?.classList.add('lit-self'));
       const ge = lines.find(g => (g._edge.a === a && g._edge.b === b) || (g._edge.a === b && g._edge.b === a));
-      let pathEl, reverse = false;
-      if (ge && a !== b) { hotEdge(ge, ge._edge.a !== a); pathEl = ge.querySelector('.line'); reverse = ge._edge.a !== a; }
+      let pathEl, reverse = false; const isRead = !!st.connection && conById.get(st.connection)?.data === 'pull';
+      if (ge && a !== b) { hotEdge(ge, ge._edge.a !== a, isRead); pathEl = ge.querySelector('.line'); reverse = ge._edge.a !== a; }
       else if (a && b && a !== b && view.nodes.has(a) && view.nodes.has(b)) {
         const g = edgeGeom({ a, b });
         pathEl = sv('path', { d: g.d, class: 'line', fill: 'none', stroke: 'var(--edge-hot)', 'stroke-width': 2.2, 'stroke-dasharray': '7 6', 'marker-end': 'url(#arrowHot)' });
         $('overlay').append(pathEl);
       }
-      if (pathEl) { animateDot(pathEl, reverse, st.connection && conById.get(st.connection)?.data === 'pull'); stepBadge(pathEl, S.step + 1); }
+      if (pathEl) { animateDot(pathEl, reverse, isRead); stepBadge(pathEl, S.step + 1); }
       else if (a) { const n = view.nodes.get(a); if (n) stepBadgeAt(n.x + NW - 4, n.y + 4, S.step + 1); }
     }
   } else {
@@ -1245,10 +1247,10 @@ function applyHighlight() {
     if (fid && view.nodes.has(fid)) {
       dim = true; litNode(fid);
       scene.querySelector(`.node[data-id="${CSS.escape(fid)}"]`)?.classList.add('lit-self');
-      lines.forEach(ge => { const e = ge._edge; if (e.a === fid || e.b === fid) { hotEdge(ge, dataDir(e)); litNode(e.a); litNode(e.b); } });
+      lines.forEach(ge => { const e = ge._edge; if (e.a === fid || e.b === fid) { hotEdge(ge, dataDir(e), allRead(e)); litNode(e.a); litNode(e.b); } });
     } else if (S.focusEdge) {
       const ge = lines.find(g => g._edge.key === S.focusEdge);
-      if (ge) { dim = true; hotEdge(ge, dataDir(ge._edge)); litNode(ge._edge.a); litNode(ge._edge.b); }
+      if (ge) { dim = true; hotEdge(ge, dataDir(ge._edge), allRead(ge._edge)); litNode(ge._edge.a); litNode(ge._edge.b); }
     } else if (S.tags.size) {
       dim = true;
       for (const id of view.nodes.keys()) {
@@ -1261,6 +1263,7 @@ function applyHighlight() {
   scene.classList.toggle('dimmed', dim);
 }
 // true = the dashes run from b back to a, 'both' = they pulse both ways
+function allRead(e) { return e.conns.every(c => c.data === 'pull' && c.direction !== 'bidirectional'); }
 function dataDir(e) { return e.dataAB && e.dataBA ? 'both' : e.dataBA; }
 function swapMarkers(line, hot) {
   if (!line) return;
@@ -1424,7 +1427,7 @@ function renderLegend() {
   const arrow = open => { const w = el('span', { class: 'wide' }); w.innerHTML = '<svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M1,5H' + (open ? 28 : 22) + '" stroke="var(--edge)" stroke-width="1.6"/>' + (open ? '<path d="M22,1.2L28.5,5L22,8.8" fill="none" stroke="var(--edge)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' : '<path d="M21,1L29,5L21,9z" fill="var(--edge)"/>') + '</svg>'; return w; };
   const a1 = arrow(false); a1.append(document.createTextNode('Calls and sends data')); lg.append(a1);
   if (M.connections.some(c => c.data === 'pull')) { const a2 = arrow(true); a2.append(document.createTextNode('Calls and reads data back')); lg.append(a2); }
-  lg.append(el('span', { class: 'wide note' }, 'Arrows point at what is called. The moving dashes and the flow dot show which way the data travels. In a flow, a ring instead of a dot marks a read.'));
+  lg.append(el('span', { class: 'wide note' }, 'Arrows point at what is called. The moving dashes and the flow dot show which way the data travels. Long dashes are a write and dots are a read. In a flow, a ring instead of a dot marks a read.'));
 }
 
 /* -------------------------------------------------------------- drawer */
