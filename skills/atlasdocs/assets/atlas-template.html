@@ -64,6 +64,10 @@ footer p{margin:0 0 6px;max-width:90ch}
 .items small{font:13px Inter,sans-serif;color:var(--mute);word-break:normal}
 .items .nw{margin-left:0;vertical-align:0}
 .res.off,.items li.off{opacity:.28}
+/* in the New view an existing resource that gains items steps back, so the new items stand out */
+.res.host{background:color-mix(in srgb,var(--card) 55%,transparent);border-style:dashed}
+.res.host>.ico,.res.host>b,.res.host>.t,.res.host>.uses{opacity:.42}
+.res.host .items li[data-state=new]{background:var(--card);border-width:2px;font-weight:700}
 .more{margin:8px 0 0;font-size:13px;color:var(--mute)}
 .more.gone{column-span:all;margin:0}
 #stc{display:inline-flex;flex-wrap:wrap;gap:8px 10px;align-items:center}#stc[hidden]{display:none}
@@ -148,7 +152,7 @@ function draw() {
     const name = nameOf(r), near = r.max && name.length >= r.max * .9 && name.length <= r.max, bad = (r.issues && r.issues[ENV]) || (typeof r.name === 'string' && r.issues && r.issues['*']) || [];
     const its = visItems(r), newIn = st(r) === 'new' ? 0 : itemsOf(r).filter(i => st(i) === 'new').length;
     const uses = (r.uses || []).filter(u => R[u.to] && inEnv(R[u.to]));
-    return `<div class="res${r.parent ? ' child' : ''}${resOk(r) ? '' : ' off'}" data-id="${esc(r.id)}" data-state="${st(r)}" tabindex="0" role="button" aria-pressed="false"><div class="ico">${icon(r.icon)}</div><b>${esc(name)}${st(r) === 'new' ? '<i class="nw">New</i>' : newIn ? `<i class="nw in">${newIn} new inside</i>` : ''}</b><div class="t">${[esc(r.kind), esc(r.detail), r.parent && R[r.parent] ? `on ${esc(nameOf(R[r.parent]))}` : '', near ? `<em>${name.length} of ${r.max} characters</em>` : '', ...bad.map(b => `<span class="flag">${esc(b)}</span>`)].filter(Boolean).join(' · ')}</div>${
+    return `<div class="res${r.parent ? ' child' : ''}${resOk(r) ? '' : ' off'}${FILTER === 'new' && newIn ? ' host' : ''}" data-id="${esc(r.id)}" data-state="${st(r)}" tabindex="0" role="button" aria-pressed="false"><div class="ico">${icon(r.icon)}</div><b>${esc(name)}${st(r) === 'new' ? '<i class="nw">New</i>' : newIn ? `<i class="nw in">${newIn} new inside</i>` : ''}</b><div class="t">${[esc(r.kind), esc(r.detail), r.parent && R[r.parent] ? `on ${esc(nameOf(R[r.parent]))}` : '', near ? `<em>${name.length} of ${r.max} characters</em>` : '', ...bad.map(b => `<span class="flag">${esc(b)}</span>`)].filter(Boolean).join(' · ')}</div>${
       uses.length ? `<div class="uses">uses ${uses.map(u => `<span data-t="${esc(u.to)}" title="${esc(nameOf(R[u.to]))}">${icon(R[u.to].icon)}${esc(R[u.to].short || u.to)}${u.label ? ` · ${esc(u.label)}` : ''}</span>`).join('')}</div>` : ''}${
       its.length ? `<ul class="items">${its.map(i => `<li data-state="${itemSt(r, i)}"${itemOk(r, i) ? '' : ' class="off"'}>${esc(iname(i))}${i.kind ? `<small>${esc(i.kind)}</small>` : ''}${st(r) !== 'new' && st(i) === 'new' ? '<i class="nw">New</i>' : ''}</li>`).join('')}</ul>` : ''}</div>`;
   }).join('')}${(h => h ? `<p class="more">${h} ${FILTER === 'new' ? 'existing' : 'new'} resource${h === 1 ? '' : 's'} hidden</p>` : '')(resIn(g).length - visRes(g).length)}</section>`).join('') + (hg ? `<p class="more gone">${hg} resource group${hg === 1 ? '' : 's'} with nothing ${FILTER === 'new' ? 'new' : 'existing'} ${hg === 1 ? 'is' : 'are'} hidden.</p>` : '');
