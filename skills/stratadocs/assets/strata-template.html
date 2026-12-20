@@ -214,7 +214,7 @@ svg.canvas { width: 100%; height: 100%; display: block; touch-action: none; user
 .scene .node, .scene .edge { transition: opacity .22s ease-out; }
 .scene.dimmed .node:not(.lit), .scene.dimmed .edge:not(.lit) { opacity: .25; }
 .flowdot { fill: var(--accent-strong); filter: drop-shadow(0 0 6px var(--accent-strong)); }
-.flowdot.open { fill: var(--bg); stroke: var(--accent-strong); stroke-width: 2.2; }
+.flowdot.open { fill: var(--bg); stroke: var(--accent-strong); stroke-width: 2; }
 .stepno circle { fill: var(--accent); }
 .stepno text { fill: var(--accent-ink); font-size: 11px; font-weight: 700; }
 
@@ -731,7 +731,7 @@ let dotRaf = 0;
 function animateDot(pathEl, reverse, open) {
   cancelAnimationFrame(dotRaf);
   const len = pathEl.getTotalLength(); if (!len) return;
-  const dot = sv('circle', { r: open ? 7 : 6, class: 'flowdot' + (open ? ' open' : '') }); $('overlay').append(dot);   // a ring for a read, like the open arrowhead
+  const dot = sv('circle', { r: open ? 6 : 7, class: 'flowdot' + (open ? ' open' : '') }); $('overlay').append(dot);   // a ring for a read, like the open arrowhead
   if (reduceMotion) { const p = pathEl.getPointAtLength(reverse ? len * .35 : len * .65); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); return; }
   const dur = Math.min(1600, 500 + len * 2); let t0 = null;
   const tick = ts => {
