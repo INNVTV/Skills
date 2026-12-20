@@ -54,18 +54,18 @@ footer p{margin:0 0 6px;max-width:90ch}
 .ico .none{width:30px;height:30px;border-radius:8px;border:1.5px dashed var(--mute)}
 #problem{background:var(--bad);color:#fff;padding:10px max(4vw,16px);font-size:14px}
 .nw{font:600 10.5px/1 Inter,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;background:var(--new);color:var(--newink);border-radius:4px;padding:3px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
-.nw.in{background:none;color:var(--new);border:1.5px dotted var(--new);padding:2px 5px}
+.nw.in{background:none;color:var(--new);border:1.5px dashed var(--new);padding:2px 5px}
 .cnt{color:var(--new);font-weight:600}
-.res[data-state=new]{border:2px dotted var(--new);padding:11px}
-.rg[data-state=new]{border-style:dotted;border-width:2px}
+.res[data-state=new]{border:2px dashed var(--new);padding:11px}
+.rg[data-state=new]{border-style:dashed;border-width:2px}
 .items{grid-column:2;list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .items li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font:500 13px/1.4 'JetBrains Mono',monospace;word-break:break-all;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
-.items li[data-state=new]{border:1.5px dotted var(--new);background:none}
+.items li[data-state=new]{border:1.5px dashed var(--new);background:none}
 .items small{font:13px Inter,sans-serif;color:var(--mute);word-break:normal}
 .items .nw{margin-left:0;vertical-align:0}
 .res.off,.items li.off{opacity:.28}
 /* in the New view an existing resource that gains items steps back, so the new items stand out */
-.res.host{background:color-mix(in srgb,var(--card) 55%,transparent);border-style:dashed}
+.res.host{background:color-mix(in srgb,var(--card) 55%,transparent)}
 .res.host>.ico,.res.host>b,.res.host>.t,.res.host>.uses{opacity:.42}
 .res.host .items li[data-state=new]{background:var(--card);border-width:2px;font-weight:700}
 .more{margin:8px 0 0;font-size:13px;color:var(--mute)}
@@ -143,7 +143,7 @@ function draw() {
   $('title').textContent = M.meta?.title || 'Atlas Doc';
   $('summary').innerHTML = [
     [subs.length ? `Subscription${subs.length > 1 ? 's' : ''} ${subs.map(s => `<b class="mono">${esc(nameOf(s))}</b>`).join(', ')}` : '', ENV ? `environment <b class="mono">${esc(ENV)}</b>` : '', `${n} resource${n === 1 ? '' : 's'} in ${gs.length} resource group${gs.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '),
-    STATEFUL ? `<span class="cnt">${nn} new resource${nn === 1 ? '' : 's'}${ni ? ` and ${ni} addition${ni === 1 ? '' : 's'} to existing ones` : ''}</span> · ${n - nn} already exist${n - nn === 1 ? 's' : ''}. Dotted outlines are new.` : '',
+    STATEFUL ? `<span class="cnt">${nn} new resource${nn === 1 ? '' : 's'}${ni ? ` and ${ni} addition${ni === 1 ? '' : 's'} to existing ones` : ''}</span> · ${n - nn} already exist${n - nn === 1 ? 's' : ''}. Dashed outlines are new.` : '',
     M.naming?.pattern?.length ? `Names follow <b class="mono">${esc(M.naming.pattern.join(M.naming.separator ?? '-'))}</b>. Each resource lists what it uses.` : 'Each resource lists what it uses.',
     'Hover a resource to highlight what it is connected to. Click to keep it highlighted, and click again to release.'
   ].filter(Boolean).join('<br>');

@@ -86,7 +86,7 @@ Use this when the doc describes a change to a setup that is partly deployed: a n
 - List the existing items too when they give the new ones context, but keep each list short. An item is a name, never a value: do not put secret values, keys or connection strings in the model.
 - Items inside a new resource are new without saying so.
 
-On the page, new resources, groups and items have a dotted green outline and a New badge, and an existing resource with new items shows "2 new inside". The All, New and Existing control dims everything else, and "Hide the rest" hides it instead. A resource group with nothing left to show is hidden as well, and a line at the foot says how many. New shows the new resources plus the existing resources that gain new items, with those resources screened back so the new items stand out. The copy buttons include items under their resource and follow what is hidden, so "New" with "Hide the rest" copies exactly what the change adds.
+On the page, new resources, groups and items have a dashed green outline and a New badge, and an existing resource with new items shows "2 new inside". The All, New and Existing control dims everything else, and "Hide the rest" hides it instead. A resource group with nothing left to show is hidden as well, and a line at the foot says how many. New shows the new resources plus the existing resources that gain new items, with those resources screened back so the new items stand out. The copy buttons include items under their resource and follow what is hidden, so "New" with "Hide the rest" copies exactly what the change adds.
 
 ## What the build checks
 

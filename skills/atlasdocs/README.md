@@ -68,7 +68,7 @@ The page opens in your system's theme, and the switch at the top right changes i
 <img src="docs/images/dark.png" alt="The same Atlas Doc in dark mode" width="100%">
 
 ### New and existing
-When a change adds to a setup that already runs, new resources get a dotted green outline and a New badge. New things inside an existing resource are listed too, such as new secrets in a Key Vault or new images in a container registry, and the resource says how many are new inside. Switch between All, New and Existing, and turn on "Hide the rest" to see only what the change creates.
+When a change adds to a setup that already runs, new resources get a dashed green outline and a New badge. New things inside an existing resource are listed too, such as new secrets in a Key Vault or new images in a container registry, and the resource says how many are new inside. Switch between All, New and Existing, and turn on "Hide the rest" to see only what the change creates.
 
 <img src="docs/images/new-only.png" alt="The New view with the rest hidden: two new container apps, three new data services, and the new secrets and images inside the existing Key Vault and registry" width="100%">
 
