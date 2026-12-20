@@ -28,9 +28,14 @@ Because everything the skill needs is inside its folder, it travels: install it 
 | Skill | Invoke | What it does |
 |---|---|---|
 | [**Strata Docs**](skills/stratadocs/) | `/stratadocs` | Builds interactive, zoomable architecture documents as one HTML file, based on the C4 model: hover focus, click-to-zoom levels, playable flows and tag overlays. |
+| [**Atlas Docs**](skills/atlasdocs/) | `/atlasdocs` | Maps an Azure resource setup on one HTML page: every resource group, each resource's full name with its official Azure icon, and what it connects to, with names checked against Azure's rules. |
 
 <p align="center">
   <a href="skills/stratadocs/"><img src="skills/stratadocs/docs/images/context.png" alt="A Strata Doc at the Context level" width="85%"></a>
+</p>
+
+<p align="center">
+  <a href="skills/atlasdocs/"><img src="skills/atlasdocs/docs/images/light.png" alt="An Atlas Doc showing Azure resource groups, resources and what they use" width="85%"></a>
 </p>
 
 ## Install
@@ -74,7 +79,8 @@ Copy the skill's folder into the agent's skills directory if it supports the `SK
 ├── templates/
 │   └── skill-template/           Starter SKILL.md and README.md for new skills
 └── skills/
-    └── stratadocs/               One folder per skill
+    ├── stratadocs/               One folder per skill
+    └── atlasdocs/
 ```
 
 ## Adding a skill

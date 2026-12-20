@@ -16,6 +16,15 @@
       "skills": [
         "./skills/stratadocs"
       ]
+    },
+    {
+      "name": "atlasdocs",
+      "description": "Atlas Docs: a single-file, one-page map of an Azure resource setup with official Azure icons, resource groups, full resource names, connections and naming-rule checks.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/atlasdocs"
+      ]
     }
   ]
 }

@@ -1,0 +1,311 @@
+{
+  "meta": {
+    "title": "Cloud City Hotel",
+    "updated": "2026-12-20",
+    "note": "Sample setup, invented to show what an Atlas Doc looks like."
+  },
+  "naming": {
+    "pattern": [
+      "estate",
+      "application",
+      "entity",
+      "type",
+      "env"
+    ],
+    "separator": "-",
+    "source": "proposed"
+  },
+  "environments": [
+    "dev",
+    "prd"
+  ],
+  "defaultEnvironment": "prd",
+  "environmentSeparation": "resourceGroup",
+  "subscriptions": [
+    {
+      "id": "main",
+      "name": "cloudcity-hotel-sub"
+    }
+  ],
+  "groups": [
+    {
+      "id": "edge",
+      "name": "cloudcity-hotel-edge-rg-{env}",
+      "purpose": "Global entry point and edge security",
+      "subscription": "main"
+    },
+    {
+      "id": "web",
+      "name": "cloudcity-hotel-web-rg-{env}",
+      "purpose": "Public site and staff portal on App Service",
+      "subscription": "main"
+    },
+    {
+      "id": "apps",
+      "name": "cloudcity-hotel-apps-rg-{env}",
+      "purpose": "API, event-driven worker and scheduled reports job",
+      "subscription": "main"
+    },
+    {
+      "id": "data",
+      "name": "cloudcity-hotel-data-rg-{env}",
+      "purpose": "Bookings SQL, reports in Cosmos DB, files, cache, events",
+      "subscription": "main"
+    },
+    {
+      "id": "shared",
+      "name": "cloudcity-hotel-shared-rg-{env}",
+      "purpose": "Secrets, identity, images and telemetry used by all",
+      "subscription": "main"
+    },
+    {
+      "id": "net",
+      "name": "cloudcity-hotel-net-rg-{env}",
+      "purpose": "Private network, subnets and private endpoints",
+      "subscription": "main"
+    }
+  ],
+  "resources": [
+    {
+      "id": "afd",
+      "name": "cloudcity-hotel-afd-{env}",
+      "kind": "Front Door",
+      "icon": "front-door-and-cdn-profiles",
+      "group": "edge",
+      "detail": "Standard",
+      "uses": [
+        { "to": "web", "label": "routes /" },
+        { "to": "api", "label": "routes /api" }
+      ]
+    },
+    {
+      "id": "waf",
+      "name": "cloudcityhotelwaf{env}",
+      "kind": "WAF policy",
+      "icon": "web-application-firewall-policies-waf",
+      "group": "edge",
+      "detail": "Managed rules",
+      "uses": [
+        { "to": "afd", "label": "protects" }
+      ]
+    },
+    {
+      "id": "asp",
+      "name": "cloudcity-hotel-asp-{env}",
+      "kind": "App Service plan",
+      "icon": "app-service-plans",
+      "group": "web",
+      "detail": "P1v3 Linux x2"
+    },
+    {
+      "id": "web",
+      "name": "cloudcity-hotel-web-app-{env}",
+      "kind": "Web App",
+      "icon": "app-services",
+      "group": "web",
+      "detail": "Public booking site, Node 22",
+      "parent": "asp",
+      "uses": [
+        { "to": "api", "label": "calls" },
+        { "to": "kv", "label": "secrets" },
+        { "to": "appi", "label": "telemetry" },
+        { "to": "vnet", "label": "network" }
+      ]
+    },
+    {
+      "id": "admin",
+      "name": "cloudcity-hotel-admin-app-{env}",
+      "kind": "Web App",
+      "icon": "app-services",
+      "group": "web",
+      "detail": "Staff portal, .NET 9",
+      "parent": "asp",
+      "uses": [
+        { "to": "api", "label": "calls" },
+        { "to": "kv", "label": "secrets" },
+        { "to": "appi", "label": "telemetry" },
+        { "to": "vnet", "label": "network" }
+      ]
+    },
+    {
+      "id": "cae",
+      "name": "cloudcity-hotel-cae-{env}",
+      "kind": "Container Apps environment",
+      "icon": "container-apps-environments",
+      "group": "apps",
+      "detail": "Workload profiles",
+      "uses": [
+        { "to": "vnet", "label": "network" }
+      ]
+    },
+    {
+      "id": "api",
+      "name": "cloudcity-hotel-api-ca-{env}",
+      "kind": "Container App",
+      "icon": "worker-container-app",
+      "group": "apps",
+      "detail": "REST API, 1 to 10 replicas",
+      "parent": "cae",
+      "uses": [
+        { "to": "kv", "label": "secrets" },
+        { "to": "id", "label": "identity" },
+        { "to": "sqldb", "label": "reads and writes" },
+        { "to": "redis", "label": "cache" },
+        { "to": "cosmos", "label": "reads reports" },
+        { "to": "sb", "label": "publishes" },
+        { "to": "cr", "label": "image" },
+        { "to": "appi", "label": "telemetry" }
+      ]
+    },
+    {
+      "id": "worker",
+      "name": "cloudcity-hotel-worker-ca-{env}",
+      "kind": "Container App",
+      "icon": "worker-container-app",
+      "group": "apps",
+      "detail": "Event-driven, scales on the queue",
+      "parent": "cae",
+      "uses": [
+        { "to": "kv", "label": "secrets" },
+        { "to": "id", "label": "identity" },
+        { "to": "sb", "label": "consumes" },
+        { "to": "st", "label": "writes receipts" },
+        { "to": "sqldb", "label": "updates" },
+        { "to": "cr", "label": "image" },
+        { "to": "appi", "label": "telemetry" }
+      ]
+    },
+    {
+      "id": "job",
+      "name": "cloudcity-hotel-reports-caj-{env}",
+      "kind": "Container Apps job",
+      "icon": "worker-container-app",
+      "group": "apps",
+      "detail": "Scheduled daily at 06:00 UTC",
+      "short": "reports",
+      "parent": "cae",
+      "uses": [
+        { "to": "kv", "label": "secrets" },
+        { "to": "id", "label": "identity" },
+        { "to": "sqldb", "label": "reads" },
+        { "to": "cosmos", "label": "writes reports" },
+        { "to": "cr", "label": "image" },
+        { "to": "appi", "label": "telemetry" }
+      ]
+    },
+    {
+      "id": "sql",
+      "name": "cloudcity-hotel-sql-{env}",
+      "kind": "SQL server",
+      "icon": "sql-server",
+      "group": "data",
+      "detail": "Entra-only auth",
+      "uses": [
+        { "to": "vnet", "label": "private endpoint" }
+      ]
+    },
+    {
+      "id": "sqldb",
+      "name": "cloudcity-hotel-bookings-sqldb-{env}",
+      "kind": "SQL database",
+      "icon": "sql-database",
+      "group": "data",
+      "detail": "GP S_Gen5 2",
+      "short": "bookings",
+      "parent": "sql"
+    },
+    {
+      "id": "st",
+      "name": "cloudcityhotelst{env}",
+      "kind": "Storage account",
+      "icon": "storage-accounts",
+      "group": "data",
+      "detail": "StorageV2 ZRS",
+      "uses": [
+        { "to": "vnet", "label": "private endpoint" }
+      ]
+    },
+    {
+      "id": "sb",
+      "name": "cloudcity-hotel-sbns-{env}",
+      "kind": "Service Bus namespace",
+      "icon": "azure-service-bus",
+      "group": "data",
+      "detail": "Standard, queue booking-events",
+      "short": "sbns"
+    },
+    {
+      "id": "redis",
+      "name": "cloudcity-hotel-redis-{env}",
+      "kind": "Azure Cache for Redis",
+      "icon": "cache-redis",
+      "group": "data",
+      "detail": "C1 Standard"
+    },
+    {
+      "id": "cosmos",
+      "name": "cloudcity-hotel-cosmos-{env}",
+      "kind": "Azure Cosmos DB account",
+      "icon": "azure-cosmos-db",
+      "group": "data",
+      "detail": "NoSQL, serverless",
+      "uses": [
+        { "to": "vnet", "label": "private endpoint" }
+      ]
+    },
+    {
+      "id": "kv",
+      "name": "cloudcity-hotel-kv-{env}",
+      "kind": "Key Vault",
+      "icon": "key-vaults",
+      "group": "shared",
+      "detail": "Standard, RBAC",
+      "uses": [
+        { "to": "vnet", "label": "private endpoint" }
+      ]
+    },
+    {
+      "id": "id",
+      "name": "cloudcity-hotel-apps-id-{env}",
+      "kind": "Managed identity",
+      "icon": "managed-identities",
+      "group": "shared",
+      "detail": "User-assigned"
+    },
+    {
+      "id": "cr",
+      "name": "cloudcityhotelcr{env}",
+      "kind": "Container Registry",
+      "icon": "container-registries",
+      "group": "shared",
+      "detail": "Premium"
+    },
+    {
+      "id": "appi",
+      "name": "cloudcity-hotel-appi-{env}",
+      "kind": "Application Insights",
+      "icon": "application-insights",
+      "group": "shared",
+      "detail": "Workspace-based",
+      "uses": [
+        { "to": "log", "label": "stores in" }
+      ]
+    },
+    {
+      "id": "log",
+      "name": "cloudcity-hotel-log-{env}",
+      "kind": "Log Analytics workspace",
+      "icon": "log-analytics-workspaces",
+      "group": "shared",
+      "detail": "30-day retention"
+    },
+    {
+      "id": "vnet",
+      "name": "cloudcity-hotel-vnet-{env}",
+      "kind": "Virtual network",
+      "icon": "virtual-networks",
+      "group": "net",
+      "detail": "10.40.0.0/16"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Doc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b10;--mute:#5b6472;--line:#d7dde5;--soft:#f4f7fb;--card:#ffffff;--acc:#0a5cff;--accink:#fff;--hl:#fff3c4;--warn:#9a5b00;--bad:#c2260c;--tint:14%;--head:34%;--edge:80%;--rb:50%;--name:55%}
+:root[data-mode=dark]{color-scheme:dark;--bg:#0a0d12;--ink:#e8edf5;--mute:#9aa5b5;--line:#232c3a;--soft:#10161f;--card:#151c28;--acc:#6fb4ea;--accink:#04111c;--hl:#3a3212;--warn:#f0b33c;--bad:#ff9a85;--tint:10%;--head:26%;--edge:75%;--rb:50%;--name:0%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:end;padding-top:26px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+header>div:first-child{flex:1 1 300px}
+h1{font:600 clamp(28px,3.8vw,42px)/1.05 'Space Grotesk',sans-serif;margin:0}
+header p{margin:8px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
+header p b{color:var(--ink);font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,#env{font:500 13px Inter,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:6px;height:28px;padding:0 10px;cursor:pointer}
+#env{font-family:'JetBrains Mono',monospace;padding:0 4px}.ctl label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}.ctl label[hidden]{display:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#toast{font-size:13px;color:var(--mute);flex-basis:100%;text-align:right;min-height:21px}
+#theme{position:relative;width:52px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+#theme svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+#theme i{position:absolute;top:2px;left:2px;width:24px;height:22px;border-radius:11px;background:var(--card);border:1px solid var(--line);transition:transform .2s}
+#theme[aria-checked=true] i{transform:translateX(22px)}
+#theme[aria-checked=false] svg:first-of-type,#theme[aria-checked=true] svg:last-of-type{stroke:var(--ink)}
+main{padding-top:24px;padding-bottom:40px;columns:4 400px;column-gap:24px}
+.rg{break-inside:avoid;background:color-mix(in srgb,var(--c) var(--tint),var(--bg));border:1.5px solid color-mix(in srgb,var(--c) var(--edge),var(--bg));border-radius:14px;padding:0 14px 14px;margin:0 0 28px;overflow:hidden}
+.rg>header{display:block;margin:0 -14px 12px;padding:11px 14px 10px;border:0;background:color-mix(in srgb,var(--c) var(--head),var(--bg));border-bottom:1.5px solid color-mix(in srgb,var(--c) var(--edge),var(--bg))}
+.rg h2{color:color-mix(in srgb,var(--c) var(--name),var(--ink));font:700 16px 'JetBrains Mono',monospace;margin:0;word-break:break-all;display:flex;gap:8px;align-items:center}.rg h2 .az{width:20px;height:20px}
+.rg>header p{margin:2px 0 0;color:var(--mute);font-size:14px;max-width:none}
+.res{cursor:pointer;display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) var(--rb),var(--line));border-radius:10px;padding:12px;margin-top:8px;transition:opacity .15s}
+.res.child{margin-left:22px}
+.ico{width:38px;height:38px;display:grid;place-items:center;grid-row:span 2}.ico .az{width:32px;height:32px}.az{flex:none}
+.res b{font:700 14.5px/1.35 'JetBrains Mono',monospace;word-break:break-all}
+.res .t{font-size:13.5px;color:var(--mute)}
+.res .t em{font-style:normal;color:var(--warn);font-weight:500}
+.uses{grid-column:2;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:13px;color:var(--mute)}
+.uses span{font:500 13px 'JetBrains Mono',monospace;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;display:inline-flex;gap:6px;align-items:center}
+.uses .az{width:14px;height:14px}
+.focus .res:not(.on){opacity:.3}
+.res.me{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.res.lock{box-shadow:0 0 0 3px var(--acc)}.res:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.uses span.on{background:var(--hl)}
+footer{padding-bottom:36px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 6px;max-width:90ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.flag{color:var(--bad);font-weight:500}
+.ico .none{width:30px;height:30px;border-radius:8px;border:1.5px dashed var(--mute)}
+#problem{background:var(--bad);color:#fff;padding:10px max(4vw,16px);font-size:14px}
+</style>
+</head>
+<body>
+<!--ATLAS-ICONS-->
+<div id="problem" hidden></div>
+<header class="pad">
+<div>
+<h1 id="title"></h1>
+<p id="summary"></p>
+</div>
+<div class="ctl">
+<label for="env" id="envl" hidden>Environment<select id="env"></select></label>
+<button class="btn pri" id="cmd">Copy Markdown tree</button>
+<button class="btn" id="ctxt">Copy text list</button>
+<button id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><i></i></button>
+<span id="toast" aria-live="polite"></span>
+</div>
+</header>
+<main class="pad" id="main"></main>
+<footer class="pad" id="foot"></footer>
+<script id="atlas-model" type="application/json">{}</script>
+<script>
+{
+/* Atlas Docs engine. The model in #atlas-model is written by scripts/build.mjs. Do not edit this code to author a doc. */
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let M;
+try { M = JSON.parse($('atlas-model').textContent); } catch (e) { M = {}; }
+const ENVS = (M.environments || []).map(e => typeof e === 'string' ? { id: e } : e);
+const GROUPS = M.groups || [], RES = M.resources || [], SUBS = M.subscriptions || [];
+if (!GROUPS.length || !RES.length) { $('problem').hidden = false; $('problem').textContent = 'This Atlas Doc has no model. Build it with scripts/build.mjs.'; }
+const R = Object.fromEntries(RES.map(r => [r.id, r]));
+const PALETTE = ['#0a7ea4', '#0a5cff', '#7a4cd9', '#c2410c', '#b87400', '#5c6b7a', '#00857a', '#a2196b'];
+let ENV = M.defaultEnvironment || (ENVS.length ? ENVS[ENVS.length - 1].id : '');
+const nameOf = x => { const n = x.name; return typeof n === 'string' ? n.replaceAll('{env}', ENV) : (n && n[ENV]) || ''; };
+const inEnv = x => !x.environments || !ENV || x.environments.includes(ENV);
+const icon = key => key ? `<svg class="az" viewBox="0 0 18 18" aria-hidden="true"><use href="#az-${esc(key)}"/></svg>` : '<span class="none"></span>';
+const groups = () => GROUPS.filter(inEnv), resIn = g => RES.filter(r => r.group === g.id && inEnv(r));
+const subsNow = () => SUBS.filter(s => inEnv(s) && groups().some(g => (g.subscription || SUBS[0]?.id) === s.id));
+
+function draw() {
+  const gs = groups(), n = gs.reduce((a, g) => a + resIn(g).length, 0), subs = subsNow();
+  document.title = M.meta?.title || 'Atlas Doc';
+  $('title').textContent = M.meta?.title || 'Atlas Doc';
+  $('summary').innerHTML = [
+    [subs.length ? `Subscription${subs.length > 1 ? 's' : ''} ${subs.map(s => `<b class="mono">${esc(nameOf(s))}</b>`).join(', ')}` : '', ENV ? `environment <b class="mono">${esc(ENV)}</b>` : '', `${n} resource${n === 1 ? '' : 's'} in ${gs.length} resource group${gs.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '),
+    M.naming?.pattern?.length ? `Names follow <b class="mono">${esc(M.naming.pattern.join(M.naming.separator ?? '-'))}</b>. Each resource lists what it uses.` : 'Each resource lists what it uses.',
+    'Hover a resource to highlight what it is connected to. Click to keep it highlighted, and click again to release.'
+  ].join('<br>');
+  $('main').innerHTML = gs.map((g, i) => `<section class="rg" style="--c:${esc(g.color || PALETTE[GROUPS.indexOf(g) % PALETTE.length])}"><header><h2>${icon(M.groupIcon)}${esc(nameOf(g))}</h2><p>${esc(g.purpose)}</p></header>${resIn(g).map(r => {
+    const name = nameOf(r), near = r.max && name.length >= r.max * .9 && name.length <= r.max, bad = (r.issues && r.issues[ENV]) || (typeof r.name === 'string' && r.issues && r.issues['*']) || [];
+    const uses = (r.uses || []).filter(u => R[u.to] && inEnv(R[u.to]));
+    return `<div class="res${r.parent ? ' child' : ''}" data-id="${esc(r.id)}" tabindex="0" role="button" aria-pressed="false"><div class="ico">${icon(r.icon)}</div><b>${esc(name)}</b><div class="t">${[esc(r.kind), esc(r.detail), r.parent && R[r.parent] ? `on ${esc(nameOf(R[r.parent]))}` : '', near ? `<em>${name.length} of ${r.max} characters</em>` : '', ...bad.map(b => `<span class="flag">${esc(b)}</span>`)].filter(Boolean).join(' · ')}</div>${
+      uses.length ? `<div class="uses">uses ${uses.map(u => `<span data-t="${esc(u.to)}" title="${esc(nameOf(R[u.to]))}">${icon(R[u.to].icon)}${esc(R[u.to].short || u.to)}${u.label ? ` · ${esc(u.label)}` : ''}</span>`).join('')}</div>` : ''}</div>`;
+  }).join('')}</section>`).join('');
+  $('foot').innerHTML = [M.meta?.note, M.meta?.updated ? `Updated ${M.meta.updated}.` : '', M.icons?.version ? `Icons are Microsoft's Azure architecture icons, version ${M.icons.version}.` : ''].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
+}
+
+/* the one interaction: hover to highlight what a resource uses and what uses it, click to keep it */
+const main = $('main');
+let locked = null;
+function focus(id) {
+  main.classList.toggle('focus', !!id);
+  main.querySelectorAll('.on,.me').forEach(e => e.classList.remove('on', 'me'));
+  const el = i => main.querySelector(`.res[data-id="${CSS.escape(i)}"]`), me = id && el(id);
+  if (me) {
+    me.classList.add('on', 'me');
+    (R[id].uses || []).forEach(u => el(u.to)?.classList.add('on'));
+    if (R[id].parent) el(R[id].parent)?.classList.add('on');
+    RES.forEach(r => { if (r.parent === id || (r.uses || []).some(u => u.to === id)) { const e = el(r.id); if (e) { e.classList.add('on'); e.querySelector(`[data-t="${CSS.escape(id)}"]`)?.classList.add('on'); } } });
+  }
+  main.querySelectorAll('.res').forEach(e => { const l = e.dataset.id === locked; e.classList.toggle('lock', l); e.setAttribute('aria-pressed', l); });
+}
+const toggle = id => { locked = id && id !== locked ? id : null; focus(locked); };
+main.addEventListener('mouseover', e => { if (!locked) focus(e.target.closest('.res')?.dataset.id); });
+main.addEventListener('mouseleave', () => { if (!locked) focus(null); });
+document.addEventListener('click', e => { if (e.target.closest('.ctl')) return; toggle(e.target.closest('.res')?.dataset.id); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(null); else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('res')) { e.preventDefault(); toggle(e.target.dataset.id); } });
+
+/* copies are names only, for the environment being viewed */
+function tree() {
+  const out = [], subs = subsNow(), blocks = subs.length ? subs.map(s => [nameOf(s), groups().filter(g => (g.subscription || SUBS[0]?.id) === s.id)]) : [[null, groups()]];
+  blocks.forEach(([sub, gs], bi) => {
+    if (bi) out.push('');
+    if (sub) out.push(sub);
+    gs.forEach((g, gi) => {
+      const lg = gi === gs.length - 1, rs = resIn(g);
+      out.push(`${sub ? (lg ? '└── ' : '├── ') : ''}${nameOf(g)}`);
+      rs.forEach((r, ri) => out.push(`${sub ? (lg ? '    ' : '│   ') : ''}${ri === rs.length - 1 ? '└── ' : '├── '}${nameOf(r)}`));
+    });
+  });
+  return '```text\n' + out.join('\n') + '\n```';
+}
+const list = () => groups().map(g => `${nameOf(g)}\n` + resIn(g).map(r => `  ${nameOf(r)}`).join('\n')).join('\n\n');
+async function copy(txt) { const t = $('toast'); try { await navigator.clipboard.writeText(txt); t.textContent = 'Copied.'; } catch { t.textContent = 'Copy was blocked here.'; } setTimeout(() => t.textContent = '', 4000); }
+$('cmd').onclick = () => copy(tree());
+$('ctxt').onclick = () => copy(list());
+
+if (ENVS.length > 1) {
+  $('envl').hidden = false;
+  $('env').innerHTML = ENVS.map(e => `<option value="${esc(e.id)}"${e.id === ENV ? ' selected' : ''}>${esc(e.label || e.id)}</option>`).join('');
+  $('env').onchange = e => { ENV = e.target.value; locked = null; draw(); focus(null); };
+}
+draw();
+
+const root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)');
+let pick = ''; try { pick = localStorage.getItem('atlas-theme') || ''; } catch {}
+const dark = () => pick ? pick === 'dark' : root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
+const apply = () => { const d = dark(), m = d ? 'dark' : 'light'; if (root.dataset.mode !== m) root.dataset.mode = m; $('theme').setAttribute('aria-checked', d); };
+$('theme').onclick = () => { pick = dark() ? 'light' : 'dark'; try { localStorage.setItem('atlas-theme', pick); } catch {} apply(); };
+const tm = new MutationObserver(apply); tm.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+mq.addEventListener('change', apply); apply();
+}
+</script>
+</body>
+</html>
