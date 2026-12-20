@@ -75,7 +75,7 @@ node <skill-dir>/scripts/update-icons.mjs --max-age 30   # refresh if the cached
 node <skill-dir>/scripts/update-icons.mjs --zip <file>   # use a zip the user downloaded by hand
 ```
 
-The script finds the current download on `https://learn.microsoft.com/en-us/azure/architecture/icons/`, reads every SVG, and writes `assets/azure-icons.json` as `{ source, version, fetched, icons: { "<key>": { viewBox, body } } }`. Keys come from the file names, so `10245-icon-service-Key-Vaults.svg` becomes `key-vaults`. The script fetches from Microsoft only. Do not take icons from third-party mirrors.
+The script finds the current download on `https://learn.microsoft.com/en-us/azure/architecture/icons/`, reads every SVG, and writes `assets/azure-icons.json` as `{ source, version, fetched, icons: { "<key>": { viewBox, body } } }`. Keys come from the file names, so `10245-icon-service-Key-Vaults.svg` becomes `key-vaults`. The script fetches from Microsoft only. Do not take icons from third-party mirrors. Behind a proxy, run it with `NODE_USE_ENV_PROXY=1` set (Node 22.21 or later, or Node 24), or download the zip another way and pass `--zip`. The icon set is a local cache and is not committed to the skill's repository.
 
 If the refresh fails because there is no network or the page has changed, use the cached `assets/azure-icons.json` and say in your handover how old it is. If there is no cached set at all, say so and ask the user to download the zip from the page above and pass it with `--zip`.
 
