@@ -122,5 +122,5 @@ Read the `.strata.json` next to the doc. If it's missing, extract the JSON from 
 - `references/interaction-spec.md` is the exact behavior and visual spec of the engine. Use it to rebuild the engine in another stack, or to check that the template still behaves correctly after changes.
 - `references/discovery.md` has the interview checklist and codebase discovery hints.
 - `assets/strata-template.html` is the engine. Copy it, never hand-write one.
-- `examples/photo-selects.model.json` and `examples/photo-selects.html` are a complete worked example with three levels, three flows, tags and every status.
-- `examples/cloud-city-hotel.model.json` and `examples/cloud-city-hotel.html` are a second example: an Azure hotel booking system, which is also the worked example for the Atlas Docs skill.
+- `examples/cloud-city-hotel.model.json` and `examples/cloud-city-hotel.html` are the main worked example: an Azure hotel booking system with three levels, three flows, tags, and read and write connections. It is also the worked example for the Atlas Docs skill.
+- `examples/photo-selects.model.json` and `examples/photo-selects.html` are a second, smaller example that uses every status.

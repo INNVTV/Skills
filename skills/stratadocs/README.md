@@ -96,48 +96,50 @@ tags          team, exposure, data, …                       (overlays)
 layout        [column, row] per diagram                     (where cards sit)
 ```
 
-**Connections are lifted automatically.** You draw `Share Web App → Approvals Store` once, inside the system. At Level 1 the same connection appears as `Selects Share → …`, merged with any others between the same pair and shown with a `+N` count. When you zoom into a system, anything outside it that connects in appears as a dashed **outside** card at the edge, so you always see the boundary.
+**Connections are lifted automatically.** You draw `Payments Client → Credit Exchange` once, inside the Booking API. At Level 1 the same connection appears as `Cloud City Hotel → Credit Exchange`, merged with any others between the same pair and shown with a `+N` count. When you zoom into a system, anything outside it that connects in appears as a dashed **outside** card at the edge, so you always see the boundary.
 
 ## What a Strata Doc looks like
 
-All of these come from the [worked example](examples/photo-selects.html), which documents a system for sharing photo selects with talent for approval. Download it and open it in a browser to try it.
+All of these come from the [worked example](examples/cloud-city-hotel.html), which documents the booking system for a hotel in Cloud City: a public site, a staff portal, an API, an event-driven worker and a scheduled reports job, all on Azure. Download it and open it in a browser to try it.
+
+The same system is the worked example for [Atlas Docs](../atlasdocs/). This Strata Doc shows how the system works, and the [Atlas Doc](../atlasdocs/examples/cloud-city-hotel.atlas.html) shows what gets created in Azure and what each resource is called.
 
 ### Level 1, Context
 People, the systems being documented, and external systems, shown gray and dashed. A magnifier badge with a count marks anything you can zoom into.
 
-<img src="docs/images/context.png" alt="Context level showing Producer, Talent, Email Service, Photo Platform, Selects Share and Entra ID" width="100%">
+<img src="docs/images/context.png" alt="Context level showing Guest, Hotel Staff, the Cloud City Hotel system, and the external Credit Exchange and Entra ID" width="100%">
 
 ### Hover focus
 Hovering a card lifts it, turns its connections into flowing blue dashes, and fades everything unrelated to 25%. Hovering a connection shows every underlying relationship in a tooltip.
 
 Arrows point at the thing being called. A solid arrowhead means the caller sends data, and an open one means it reads data back. The moving dashes follow the data, so a read flows from the database to the reader and never looks like a write. A write moves as long dashes and a read as dots, and in a flow a read's dot is a ring.
 
-<img src="docs/images/hover-focus.png" alt="Selects Share hovered: its connections glow and animate while unrelated cards fade" width="100%">
+<img src="docs/images/hover-focus.png" alt="Booking API hovered: its connections glow and animate while unrelated cards fade" width="100%">
 
 ### Level 2, Apps and stores
 Zooming into a system shows its apps and stores inside a dashed boundary, plus the outside things that connect in.
 
-<img src="docs/images/level-2.png" alt="Inside Selects Share: Share Web App, Email Zip Export (deprecated), Share Blob, Approvals Store, Decisions Queue" width="100%">
+<img src="docs/images/level-2.png" alt="Inside Cloud City Hotel: Front Door, Booking Site, Staff Portal, Booking API, Booking Events, Booking Worker, Reports Job and four data stores" width="100%">
 
 ### Details drawer
 Click any card to see its description, technology, owner, tags, contents, incoming and outgoing connections, links to code, and the flows it appears in.
 
-<img src="docs/images/drawer.png" alt="Drawer for Share Web App showing technology, tags, the four components it contains, and a Zoom into button" width="100%">
+<img src="docs/images/drawer.png" alt="Drawer for Booking API showing its technology, tags, the six components it contains, and a Zoom into button" width="100%">
 
 ### Level 3, Components
 The inside of one app. Links on each component are the code level.
 
-<img src="docs/images/level-3.png" alt="Inside Share Web App: Token Validator, Gallery API, SAS Issuer, Decision API" width="100%">
+<img src="docs/images/level-3.png" alt="Inside Booking API: Availability, Reservations, Payments Client, Event Publisher, Reports Reader and the planned Loyalty Points" width="100%">
 
 ### Flows
 Pick a flow and press Play, or step through it. The active step's cards are raised, the connection animates, a dot travels the way the data moves, and a caption explains the step.
 
-<img src="docs/images/flow.png" alt="Flow 'Share selects with talent' on step 2, with the dot travelling from Photo Platform to Share Blob" width="100%">
+<img src="docs/images/flow.png" alt="Flow 'A guest books a room' on step 4, with a ring travelling from the Availability Cache back to the Booking API" width="100%">
 
 ### Overlays
-Tag chips light up everything with that tag. Here, *Public-facing* and *Holds personal data* show exactly which stores need extra care.
+Tag chips light up everything with that tag. Here, *Public-facing* and *Holds guest data* show what is exposed and which stores need extra care.
 
-<img src="docs/images/overlays.png" alt="Overlays highlighting public-facing and personal-data objects" width="100%">
+<img src="docs/images/overlays.png" alt="Overlays highlighting public-facing objects and the stores that hold guest data" width="100%">
 
 ### Light theme and mobile
 Dark is the default. One click switches to light. On phones, the panels slide over and details open as a bottom sheet.
@@ -148,10 +150,8 @@ Dark is the default. One click switches to light. On phones, the panels slide ov
 </p>
 
 
-### A second example, shared with Atlas Docs
-[Cloud City Hotel](examples/cloud-city-hotel.html) is a hotel booking system on Azure with three levels and three flows, including an event-driven worker and a scheduled reports job. The same system is the worked example for [Atlas Docs](../atlasdocs/), so you can see the two side by side: this Strata Doc shows how the system works, and the [Atlas Doc](../atlasdocs/examples/cloud-city-hotel.atlas.html) shows what gets created in Azure and what each resource is called. Each app and store names its Azure resource in the details drawer.
-
-<img src="docs/images/cloud-city-level-2.png" alt="Inside Cloud City Hotel: Front Door, Booking Site, Staff Portal, Booking API, Booking Events, Booking Worker, Reports Job and four data stores" width="100%">
+### A second example
+[Photo Selects Sharing](examples/photo-selects.html) documents a system for sharing photo selects with talent for approval. It is smaller, it is not all on Azure, and it uses every status, including future and deprecated.
 
 ## Reading a Strata Doc
 
@@ -256,10 +256,10 @@ stratadocs/
 │   ├── interaction-spec.md       The exact behavior and visual spec of the engine
 │   └── discovery.md              How to find the architecture in a codebase or interview
 ├── examples/
-│   ├── photo-selects.model.json  A complete model with 3 levels, 3 flows, tags and every status
-│   ├── photo-selects.html        The built doc
-│   ├── cloud-city-hotel.model.json  A second model, the same system as the Atlas Docs example
-│   └── cloud-city-hotel.html     The built doc
+│   ├── cloud-city-hotel.model.json  The main example: 3 levels, 3 flows, tags, reads and writes
+│   ├── cloud-city-hotel.html        The built doc
+│   ├── photo-selects.model.json     A second, smaller example that uses every status
+│   └── photo-selects.html           The built doc
 └── docs/images/                  README visuals
 ```
 
