@@ -89,7 +89,8 @@ If the refresh fails because there is no network or the page has changed, use th
 
 The doc is a one-page picture, not an application. Follow `assets/atlas-onepager-prototype.html`.
 
-- **Resource groups must be easy to tell apart.** Give each one its own color, used for its border, a tinted header band and a light tint behind its resources. Check that the groups are distinct in both light and dark mode.
+- **Resource groups must be easy to tell apart.** Give each one its own color, used for its border, a tinted header band and a light tint behind its resources. Check that the groups are distinct in both light and dark mode. Light mode needs noticeably stronger tints and borders than feel natural, or the groups wash out on white.
+- **Use the width.** Lay resource groups out in columns that fill the page: one on a phone, two on a laptop, and three or four on a wide screen.
 - **Controls are few and small.** The only controls are the two copy buttons, the light and dark switch, and the environment dropdown. Keep them compact so they do not compete with the content.
 - **Show the environment dropdown only when it makes sense.** Include it when the setup has more than one environment, and leave it out when there is one.
 - **Copies are names only.** "Copy Markdown tree" gives subscription, resource groups and resource names as a tree in a fenced block. "Copy text list" gives each resource group followed by its resource names. Neither includes types, details or what a resource uses. Both cover the environment being viewed.
