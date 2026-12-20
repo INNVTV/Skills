@@ -75,9 +75,26 @@ The validator warns, but doesn't fail, when nesting breaks this pattern. Nesting
 | `label` | string | none | A verb phrase in the direction of travel, such as "Publishes OrderPlaced". |
 | `technology` | string | none | Protocol or tool: HTTPS, gRPC, SQL, AMQP. |
 | `direction` | `outgoing`, `bidirectional` or `none` | `outgoing` | Prefer two connections, or a flow with a reversed step, over `bidirectional`. |
+| `data` | `push`, `pull` or `both` | from the label | Which way the data moves. `push` means with the arrow: a write, a send, a call that hands something over. `pull` means back to the caller: a read. `both` means a read and a write on one connection. See below. |
 | `via` | object id | none | An intermediary such as a queue or topic, shown in the tooltip and drawer. |
 | `status` | as for objects | `live` | Future connections are drawn dashed. |
 | `tags` | tag id[] | `[]` | Kept for future use. |
+
+### Reads and writes
+
+The arrow always points at the thing being called, so `Booking API → Bookings DB` points at the database whether the API reads or writes. `data` says which way the data travels, and the engine shows it in two ways:
+
+| `data` | Arrowhead | Moving dashes and the flow dot |
+|---|---|---|
+| `push` | solid | travel from `from` to `to` |
+| `pull` | open | travel from `to` back to `from` |
+| `both` | solid | pulse both ways |
+
+Set `data` on every connection to or from a store, queue or outside system where the direction matters. If you leave it out, the engine reads the label: a label that starts with reads, loads, fetches, gets, pulls, polls, queries, looks up, checks, consumes, receives, downloads or subscribes is a `pull`, a label such as "Reads and updates stock" is `both`, and anything else is a `push`. An explicit `data` always wins.
+
+When several connections merge into one edge at a higher level, the head is solid if any of them sends data to that end, and the dashes pulse both ways if data moves in both directions.
+
+A flow step that uses a `pull` connection moves its dot from the store back to the reader. Set `"reverse": false` or `true` on the step only to override that.
 
 ### How lifting works
 
@@ -97,7 +114,7 @@ For each diagram, every connection's two ends are mapped to the object that is v
 | `scope` | object id or `null` | The diagram the flow plays in. Pick the level where every step is visible as a distinct pair of cards. |
 | `steps` | Step[] | In order. |
 
-A step is either `{ "connection": "<id>", "text": "...", "reverse": false }` or `{ "from": "<id>", "to": "<id>", "text": "..." }`. Step ends are lifted the same way as connections. If a step has no matching edge in the diagram, a temporary dashed edge is drawn for it.
+A step is either `{ "connection": "<id>", "text": "..." }`, with an optional `"reverse"`, or `{ "from": "<id>", "to": "<id>", "text": "..." }`. Step ends are lifted the same way as connections. If a step has no matching edge in the diagram, a temporary dashed edge is drawn for it.
 
 ## layout
 

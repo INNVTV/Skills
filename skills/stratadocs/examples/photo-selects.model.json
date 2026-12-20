@@ -249,7 +249,8 @@
       "from": "mgmt",
       "to": "library",
       "label": "Reads originals",
-      "technology": "Blob SDK"
+      "technology": "Blob SDK",
+      "data": "pull"
     },
     {
       "id": "c-mgmt-shareblob",
@@ -290,7 +291,8 @@
       "from": "tokens",
       "to": "approvals",
       "label": "Checks token hash",
-      "technology": "Cosmos SDK"
+      "technology": "Cosmos SDK",
+      "data": "pull"
     },
     {
       "id": "c-tokens-gallery",
@@ -337,7 +339,8 @@
       "to": "queue",
       "label": "Pulls decisions",
       "technology": "Queue trigger",
-      "status": "future"
+      "status": "future",
+      "data": "pull"
     },
     {
       "id": "c-sync-lib",

@@ -366,7 +366,7 @@
       "id": "c-admin-reports",
       "from": "admin",
       "to": "reports",
-      "label": "Reads daily reports",
+      "label": "Requests daily reports",
       "technology": "HTTPS"
     },
     {
@@ -374,14 +374,16 @@
       "from": "availability",
       "to": "redis",
       "label": "Reads cached availability",
-      "technology": "Redis"
+      "technology": "Redis",
+      "data": "pull"
     },
     {
       "id": "c-avail-sql",
       "from": "availability",
       "to": "sqldb",
       "label": "Reads rooms and rates",
-      "technology": "SQL"
+      "technology": "SQL",
+      "data": "pull"
     },
     {
       "id": "c-res-sql",
@@ -421,7 +423,8 @@
       "from": "reports",
       "to": "cosmos",
       "label": "Reads reports",
-      "technology": "Cosmos SDK"
+      "technology": "Cosmos SDK",
+      "data": "pull"
     },
     {
       "id": "c-loyalty-sql",
@@ -429,14 +432,16 @@
       "to": "sqldb",
       "label": "Reads completed stays",
       "technology": "SQL",
-      "status": "future"
+      "status": "future",
+      "data": "pull"
     },
     {
       "id": "c-worker-events",
       "from": "worker",
       "to": "events",
       "label": "Consumes booking events",
-      "technology": "AMQP"
+      "technology": "AMQP",
+      "data": "pull"
     },
     {
       "id": "c-worker-st",
@@ -457,7 +462,8 @@
       "from": "job",
       "to": "sqldb",
       "label": "Reads yesterday's bookings",
-      "technology": "SQL"
+      "technology": "SQL",
+      "data": "pull"
     },
     {
       "id": "c-job-cosmos",
@@ -508,7 +514,6 @@
         },
         {
           "connection": "c-worker-events",
-          "reverse": true,
           "text": "The event wakes the Booking Worker."
         },
         {

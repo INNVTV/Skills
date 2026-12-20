@@ -14,6 +14,7 @@ const TEMPLATE = resolve(here, '../assets/strata-template.html');
 const TYPES = ['person', 'system', 'app', 'store', 'component'];
 const STATUSES = ['live', 'future', 'deprecated', 'removed'];
 const DIRECTIONS = ['outgoing', 'bidirectional', 'none'];
+const DATA = ['push', 'pull', 'both'];
 
 const args = process.argv.slice(2);
 const checkOnly = args[0] === '--check';
@@ -63,6 +64,7 @@ conns.forEach((c, i) => {
   if (c.from === c.to) errors.push(`connection ${cid} connects "${c.from}" to itself`);
   if (c.via && !ids.has(c.via)) errors.push(`connection ${cid} goes via missing object "${c.via}"`);
   if (c.direction && !DIRECTIONS.includes(c.direction)) errors.push(`connection ${cid} has direction "${c.direction}"`);
+  if (c.data && !DATA.includes(c.data)) errors.push(`connection ${cid} has data "${c.data}" (use push, pull or both)`);
   if (!c.label) warnings.push(`connection ${cid} has no label`);
 });
 for (const f of flows) {

@@ -110,6 +110,8 @@ People, the systems being documented, and external systems, shown gray and dashe
 ### Hover focus
 Hovering a card lifts it, turns its connections into flowing blue dashes, and fades everything unrelated to 25%. Hovering a connection shows every underlying relationship in a tooltip.
 
+Arrows point at the thing being called. A solid arrowhead means the caller sends data, and an open one means it reads data back. The moving dashes follow the data, so a read flows from the database to the reader and never looks like a write.
+
 <img src="docs/images/hover-focus.png" alt="Selects Share hovered: its connections glow and animate while unrelated cards fade" width="100%">
 
 ### Level 2, Apps and stores
@@ -128,7 +130,7 @@ The inside of one app. Links on each component are the code level.
 <img src="docs/images/level-3.png" alt="Inside Share Web App: Token Validator, Gallery API, SAS Issuer, Decision API" width="100%">
 
 ### Flows
-Pick a flow and press Play, or step through it. The active step's cards are raised, the connection animates, a dot travels from source to target, and a caption explains the step.
+Pick a flow and press Play, or step through it. The active step's cards are raised, the connection animates, a dot travels the way the data moves, and a caption explains the step.
 
 <img src="docs/images/flow.png" alt="Flow 'Share selects with talent' on step 2, with the dot travelling from Photo Platform to Share Blob" width="100%">
 
