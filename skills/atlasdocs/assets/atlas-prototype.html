@@ -8,10 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d12);--ink:light-dark(#0b0b10,#e8edf5);--mute:light-dark(#5b6472,#9aa5b5);--faint:light-dark(#b6bdc7,#3c4655);--line:light-dark(#d7dde5,#232c3a);--soft:light-dark(#f4f7fb,#10161f);--card:light-dark(#ffffff,#151c28);--acc:light-dark(#0a5cff,#6fb4ea);--accink:light-dark(#ffffff,#04111c);--hl:light-dark(#fff3c4,#3a3212);--bad:light-dark(#c2260c,#ff9a85);
---k-http:light-dark(#0a5cff,#6ea8ff);--k-secret:light-dark(#b87400,#f0b33c);--k-data:light-dark(#7a4cd9,#b094ff);--k-msg:light-dark(#c2410c,#ff9460);--k-pull:light-dark(#008a8a,#3fd0d0);--k-host:light-dark(#64748b,#93a1b5);--k-net:light-dark(#5c6b7a,#8b9aab);--k-tel:light-dark(#d6336c,#ff7aa5);
---s-estate:light-dark(#0b0b10,#ffffff);--s-app:light-dark(#0a5cff,#7aa7ff);--s-entity:light-dark(#8a3ffc,#c4a3ff);--s-type:light-dark(#00857a,#4fd6c4);--s-env:light-dark(#c2410c,#ffa070);--s-region:light-dark(#a2196b,#ff8fc5)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b10;--mute:#5b6472;--faint:#b6bdc7;--line:#d7dde5;--soft:#f4f7fb;--card:#ffffff;--acc:#0a5cff;--accink:#ffffff;--hl:#fff3c4;--bad:#c2260c;--k-http:#0a5cff;--k-secret:#b87400;--k-data:#7a4cd9;--k-msg:#c2410c;--k-pull:#008a8a;--k-host:#64748b;--k-net:#5c6b7a;--k-tel:#d6336c;--s-estate:#0b0b10;--s-app:#0a5cff;--s-entity:#8a3ffc;--s-type:#00857a;--s-env:#c2410c;--s-region:#a2196b}
+:root[data-mode=dark]{color-scheme:dark;--bg:#0a0d12;--ink:#e8edf5;--mute:#9aa5b5;--faint:#3c4655;--line:#232c3a;--soft:#10161f;--card:#151c28;--acc:#6fb4ea;--accink:#04111c;--hl:#3a3212;--bad:#ff9a85;--k-http:#6ea8ff;--k-secret:#f0b33c;--k-data:#b094ff;--k-msg:#ff9460;--k-pull:#3fd0d0;--k-host:#93a1b5;--k-net:#8b9aab;--k-tel:#ff7aa5;--s-estate:#ffffff;--s-app:#7aa7ff;--s-entity:#c4a3ff;--s-type:#4fd6c4;--s-env:#ffa070;--s-region:#ff8fc5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -38,6 +36,11 @@ main>section[hidden]{display:none}
 .chip i,.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .chip[aria-pressed=false]{opacity:.5}
 .ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#fff;font:600 13px 'Space Grotesk',sans-serif;flex:none}
+#theme{position:relative;width:84px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 11px}
+#theme svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+#theme i{position:absolute;top:3px;left:3px;width:38px;height:36px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .2s}
+#theme[aria-checked=true] i{transform:translateX(38px)}
+#theme[aria-checked=false] svg:first-of-type,#theme[aria-checked=true] svg:last-of-type{stroke:var(--ink)}
 /* blueprint */
 #bwrap{position:relative}
 #board{display:grid;gap:28px 44px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"edge web apps data" "shared shared net net"}
@@ -157,8 +160,8 @@ pre .g{color:var(--faint)}pre .h{font-weight:700}pre .t{color:var(--mute)}
 <header class="pad">
 <div><h1>Cloud City Hotel</h1><p id="sub"></p></div>
 <div class="ctl">
-<label for="env">Environment<select id="env"><option value="dev">dev</option><option value="prd">prd</option></select></label>
-<button class="btn" id="theme">Dark mode</button>
+<label for="env">Environment<select id="env" class="mono"></select></label>
+<button id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><i></i></button>
 </div>
 </header>
 <div class="pad"><div id="tabs" class="scroll" role="tablist">
@@ -195,7 +198,8 @@ pre .g{color:var(--faint)}pre .h{font-weight:700}pre .t{color:var(--mute)}
 <label for="app">Application<input type="text" id="app" autocomplete="off" spellcheck="false"></label>
 <label for="region">Region<select id="region"><option>eus2</option><option>weu</option><option>cus</option></select></label>
 </div>
-<div><strong>Dev and production are separated by</strong><button class="btn" data-sep="rg">Resource group</button> <button class="btn" data-sep="sub">Subscription</button></div>
+<label for="envs">Environments, in order, separated by commas<input type="text" id="envs" autocomplete="off" spellcheck="false" placeholder="dev, test, stg, prd"></label>
+<div><strong>Environments are separated by</strong><button class="btn" data-sep="rg">Resource group</button> <button class="btn" data-sep="sub">Subscription</button></div>
 </div>
 <div class="bar" style="margin:0"><span class="score" id="score"></span><span style="flex:1"></span><button class="btn" id="copydec">Copy decisions as JSON</button><span id="toast2" aria-live="polite" style="font-size:14px;color:var(--mute)"></span></div>
 </div>
@@ -209,7 +213,7 @@ pre .g{color:var(--faint)}pre .h{font-weight:700}pre .t{color:var(--mute)}
 <div class="scroll"><div id="lanes"></div></div>
 </section>
 <section id="L-tree" hidden>
-<p class="lede">The whole setup as plain text, both environments, ready to paste into a pull request, a README or a chat.</p>
+<p class="lede">The whole setup as plain text, every environment, ready to paste into a pull request, a README or a chat.</p>
 <div class="bar">
 <button class="btn" id="tinline">Connections inline</button><button class="btn" id="ttel">Include telemetry and network</button>
 <span style="flex:1"></span>
@@ -310,11 +314,10 @@ const PRESETS = {
   'Type first (Microsoft CAF)': { order: ['type', 'app', 'entity', 'env', 'region', 'estate'], on: { estate: 0, app: 1, entity: 1, type: 1, env: 1, region: 1 } },
   'Environment first': { order: ['env', 'estate', 'app', 'entity', 'type', 'region'], on: { estate: 1, app: 1, entity: 1, type: 1, env: 1, region: 0 } }
 };
-const ENVS = ['dev', 'prd'];
-const DEF = { lens: 'blueprint', theme: '', env: 'prd', sep: 'rg', estate: 'cloudcity', app: 'hotel', region: 'eus2', order: PRESETS['Estate first'].order, on: PRESETS['Estate first'].on, focus: 'kv', orbit: 'tree', kinds: { http: 1, secret: 1, data: 1, msg: 1, pull: 1, host: 0, net: 0, tel: 0 }, inline: 1, tel: 0, flow: -1 };
+const DEF = { lens: 'blueprint', theme: '', env: 'prd', envs: ['dev', 'prd'], sep: 'rg', estate: 'cloudcity', app: 'hotel', region: 'eus2', order: PRESETS['Estate first'].order, on: PRESETS['Estate first'].on, focus: 'kv', orbit: 'tree', kinds: { http: 1, secret: 1, data: 1, msg: 1, pull: 1, host: 0, net: 0, tel: 0 }, inline: 1, tel: 0, flow: -1 };
 const KEY = 'atlas-proto-v1';
 const S = JSON.parse(JSON.stringify(DEF));
-const adopt = o => { if (o && Array.isArray(o.order) && o.order.length === 6 && o.on && o.kinds) Object.assign(S, o); };
+const adopt = o => { if (o && Array.isArray(o.order) && o.order.length === 6 && o.on && o.kinds) { Object.assign(S, o); if (!Array.isArray(S.envs) || !S.envs.length) S.envs = [...DEF.envs]; if (!S.envs.includes(S.env)) S.env = S.envs[S.envs.length - 1]; } };
 try { adopt(JSON.parse(localStorage.getItem(KEY))); } catch {}
 adopt(window.claude?.hot?.data);
 window.claude?.hot?.snapshot?.(() => S);
@@ -432,7 +435,7 @@ function rNames() {
   $('tokens').innerHTML = S.order.map((k, i) => `<span class="tok${S.on[k] ? '' : ' off'}"><button data-mv="${i},-1" aria-label="Move ${k} left"${i ? '' : ' disabled'}>‹</button><label class="k-${k}"><input type="checkbox" data-tk="${k}"${S.on[k] ? ' checked' : ''}>${k === 'app' ? 'application' : k}</label><button data-mv="${i},1" aria-label="Move ${k} right"${i < 5 ? '' : ' disabled'}>›</button></span>`).join('');
   document.querySelectorAll('[data-sep]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sep === S.sep));
   const all = RES.map(r => rn(r).txt); let bad = 0;
-  $('nlist').innerHTML = `<div class="nrg"><h2>${paint(sn(S.env))}</h2><p>Subscription${S.sep === 'sub' ? `, one per environment (also ${esc(sn(ENVS.find(e => e !== S.env)).txt)})` : ', shared by dev and prd, which are split by resource group'}</p></div>` + GROUPS.map(g => `<div class="nrg"><h2>${paint(gn(g))}</h2><p>${esc(g.purpose)}</p>${RES.filter(r => r.rg === g.id).map(r => {
+  $('nlist').innerHTML = `<div class="nrg"><h2>${paint(sn(S.env))}</h2><p>Subscription${S.sep === 'sub' ? `, one per environment (${S.envs.length} in all)` : `, shared by ${esc(S.envs.join(', '))}, which are split by resource group`}</p></div>` + GROUPS.map(g => `<div class="nrg"><h2>${paint(gn(g))}</h2><p>${esc(g.purpose)}</p>${RES.filter(r => r.rg === g.id).map(r => {
     const n = rn(r), t = T(r), c = issues(r.type, n.txt, all); if (c.length) bad++;
     return `<div class="row"><div class="nm">${paint(n)}</div><div class="ty">${esc(t.label)}<small>${esc(r.sku)}</small></div><div class="meter${n.txt.length > t.max ? ' bad' : ''}">${n.txt.length} / ${t.max}<div><i style="width:${Math.min(100, n.txt.length / t.max * 100)}%"></i></div></div>${c.length ? `<div class="flag">${c.map(esc).join(' ')}</div>` : ''}</div>`;
   }).join('')}</div>`).join('');
@@ -445,10 +448,11 @@ $('presets').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) re
 $('tokens').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; const [i, d] = b.dataset.mv.split(',').map(Number); const o = S.order;[o[i], o[i + d]] = [o[i + d], o[i]]; render(); });
 $('tokens').addEventListener('change', e => { const k = e.target.dataset.tk; if (k) { S.on[k] = e.target.checked ? 1 : 0; render(); } });
 for (const k of ['estate', 'app']) $(k).addEventListener('input', e => { S[k] = e.target.value.trim().toLowerCase() || DEF[k]; render(); });
+$('envs').addEventListener('input', e => { const v = [...new Set(e.target.value.toLowerCase().split(',').map(x => x.trim().replace(/[^a-z0-9]/g, '')).filter(Boolean))].slice(0, 8); S.envs = v.length ? v : [...DEF.envs]; if (!S.envs.includes(S.env)) S.env = S.envs[S.envs.length - 1]; render(); });
 $('region').onchange = e => { S.region = e.target.value; render(); };
 document.querySelectorAll('[data-sep]').forEach(b => b.onclick = () => { S.sep = b.dataset.sep; render(); });
-$('copydec').onclick = () => copy(JSON.stringify({ convention: S.order.filter(k => S.on[k]), estate: S.estate, application: S.app, region: S.region, environments: ENVS, environmentsSeparatedBy: S.sep === 'rg' ? 'resourceGroup' : 'subscription',
-  names: Object.fromEntries(ENVS.map(e => [e, { subscription: sn(e).txt, resourceGroups: Object.fromEntries(GROUPS.map(g => [gn(g, e).txt, RES.filter(r => r.rg === g.id).map(r => ({ name: N(r.id, e), type: T(r).label }))])) }])) }, null, 2), 'toast2');
+$('copydec').onclick = () => copy(JSON.stringify({ convention: S.order.filter(k => S.on[k]), estate: S.estate, application: S.app, region: S.region, environments: S.envs, environmentsSeparatedBy: S.sep === 'rg' ? 'resourceGroup' : 'subscription',
+  names: Object.fromEntries(S.envs.map(e => [e, { subscription: sn(e).txt, resourceGroups: Object.fromEntries(GROUPS.map(g => [gn(g, e).txt, RES.filter(r => r.rg === g.id).map(r => ({ name: N(r.id, e), type: T(r).label }))])) }])) }, null, 2), 'toast2');
 
 /* ---------- lanes ---------- */
 let lhover = null;
@@ -496,8 +500,8 @@ $('lanes').addEventListener('mouseleave', () => { lhover = null; lapply(); });
 
 /* ---------- tree ---------- */
 function tlines() {
-  const out = [], subs = S.sep === 'sub' ? ENVS.map(e => ({ n: sn(e).txt, envs: [e] })) : [{ n: sn('').txt, envs: ENVS }];
-  const padTo = Math.max(...ENVS.flatMap(e => RES.map(r => N(r.id, e).length))) + 3;
+  const out = [], subs = S.sep === 'sub' ? S.envs.map(e => ({ n: sn(e).txt, envs: [e] })) : [{ n: sn('').txt, envs: S.envs }];
+  const padTo = Math.max(...S.envs.flatMap(e => RES.map(r => N(r.id, e).length))) + 3;
   subs.forEach((s, si) => {
     if (si) out.push(['', '', '']);
     out.push(['', s.n, '   subscription', 'h']);
@@ -528,24 +532,27 @@ $('cmd').onclick = () => copy('```text\n' + ttext() + '\n```', 'toast');
 
 /* ---------- shell ---------- */
 const LENS = { blueprint: [rBlue, dBlue], focus: [rFocus, dFocus], names: [rNames], lanes: [rLanes, dLanes], tree: [rTree] };
-const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => S.theme ? S.theme === 'dark' : root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
+const applyTheme = () => { const d = isDark(); if (root.dataset.mode !== (d ? 'dark' : 'light')) root.dataset.mode = d ? 'dark' : 'light'; $('theme').setAttribute('aria-checked', d); };
 function draw() { LENS[S.lens][1]?.(); }
 function render() {
   if (!LENS[S.lens]) S.lens = 'blueprint';
   $('sub').innerHTML = `Subscription <span class="mono">${esc(sn(S.env).txt)}</span> · viewing <span class="mono">${esc(S.env)}</span> · ${RES.length} resources in ${GROUPS.length} resource groups · names follow <span class="mono">${S.order.filter(k => S.on[k]).map(k => k === 'app' ? 'application' : k).join('-')}</span>`;
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.l === S.lens));
   for (const k in LENS) $('L-' + k).hidden = k !== S.lens;
-  $('env').value = S.env; $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode';
+  $('env').innerHTML = S.envs.map(e => `<option${e === S.env ? ' selected' : ''}>${esc(e)}</option>`).join(''); applyTheme();
   LENS[S.lens][0](); save(); draw();
 }
 function go(l) { S.lens = l; try { history.replaceState(null, '', '#' + l); } catch {} if (l !== 'blueprint') $('info').hidden = true; render(); }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.l); };
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (LENS[h] && h !== S.lens) go(h); });
 $('env').onchange = e => { S.env = e.target.value; render(); };
-$('theme').onclick = () => { S.theme = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; render(); };
-if (S.theme) document.documentElement.dataset.theme = S.theme;
+$('theme').onclick = () => { S.theme = isDark() ? 'light' : 'dark'; applyTheme(); save(); };
+const tm = new MutationObserver(applyTheme); tm.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+mq.addEventListener('change', applyTheme);
 if (LENS[location.hash.slice(1)]) S.lens = location.hash.slice(1);
-$('estate').value = S.estate; $('app').value = S.app; $('region').value = S.region;
+$('envs').value = S.envs.join(', '); $('estate').value = S.estate; $('app').value = S.app; $('region').value = S.region;
 render();
 const ro = new ResizeObserver(draw); ro.observe(document.querySelector('main'));
 document.fonts?.ready.then(draw);

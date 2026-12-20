@@ -7,7 +7,7 @@ description: Create an Atlas Doc, a single-file interactive HTML plan of an Azur
 
 > Draft. The naming and environment behavior below is settled. The model schema and build step are still being designed, and `assets/atlas-prototype.html` is a working prototype with a built-in sample, not yet a reusable engine.
 
-An **Atlas Doc** is one self-contained HTML file that lets someone look at a planned or existing Azure setup before they commit to it: what each resource is called, which resource group it lives in, what type it is, and what it connects to. It is a starting point the reader dials in, not a finished report. They adjust the naming convention and the environment split in the doc, every view follows, and the result is handed back to the agent.
+An **Atlas Doc** is one self-contained HTML file that lets someone look at a planned or existing Azure setup before they commit to it: what each resource is called, which resource group it lives in, what type it is, and what it connects to. It is a starting point the reader dials in, not a finished report. They adjust the naming convention, the list of environments and how environments are separated in the doc, every view follows, and the result is handed back to the agent.
 
 The views:
 
@@ -39,14 +39,19 @@ Treat a pattern as consistent when most names of ordinary resource types follow 
 
 **Keep what was decided.** Save the convention with the doc's model: the ordered parts, which parts are on, the separator, the values for each part, and any type or environment words. When the doc is regenerated, start from the saved convention, not from a fresh guess. If the user copies decisions out of the doc and gives them back to you, those decisions replace the saved convention.
 
-### 3. Settle how environments are separated
+### 3. Settle the environments
 
-Apply the same order to the split between environments such as dev and production.
+The list of environments is derived too. Do not assume there are exactly two, or that they are called dev and prod.
 
-- **Derive** it from what exists: one subscription per environment, or one subscription with a set of resource groups per environment.
+**Which environments exist.** Look for them in the same places as the names: environment parts of existing resource names, subscription and resource group names, pipeline stages, parameter files such as `main.staging.bicepparam`, and app settings files. Record each environment with the exact word the user writes in names (`dev`, `test`, `stg`, `uat`, `prd` and so on) and keep them in promotion order, earliest first. If nothing shows which environments exist, default to `dev` and `prd`, say so, and tell the user the list can be changed in the Names view. A setup with a single environment is valid.
+
+**How they are separated.** Apply the same order as for naming.
+
+- **Derive** it from what exists: one subscription per environment, or one subscription with a set of resource groups per environment. Some setups mix the two, for example production in its own subscription and every other environment sharing one. Record what is actually there.
 - **Otherwise** default to separating by resource group and offer separation by subscription as the alternative.
-- **If both are in use**, show both and ask.
-- Tell the user where to change it (the Names view) and save the choice with the model.
+- **If the evidence is mixed** in a way you can't explain, show what you found and ask.
+
+Tell the user where to change both the list and the separation (the Names view), and save both with the model.
 
 ### 4. Check the names
 
@@ -63,8 +68,8 @@ When a name fails, suggest the smallest change that fixes it, such as a shorter 
 
 Still being designed. Until the engine exists, use `assets/atlas-prototype.html` as the reference for how each view looks and behaves.
 
-When you deliver, say which convention and environment split the doc uses, whether you derived them or proposed them, and where the user can change them.
+When you deliver, say which convention, environments and environment separation the doc uses, whether you derived them or proposed them, and where the user can change them.
 
 ## Reference files
 
-- `assets/atlas-prototype.html` is the current working prototype of all five views, with a sample setup built in. It supports light and dark mode.
+- `assets/atlas-prototype.html` is the current working prototype of all five views, with a sample setup built in. It supports light and dark mode, switched with the sun and moon toggle, and follows the viewer's system theme until they choose.
