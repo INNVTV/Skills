@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-    <img src="assets/header-light.png" alt="INNVTV Skills" width="520">
-  </picture>
+  <img src="assets/header-light.png#gh-light-mode-only" alt="INNVTV Skills" width="520">
+  <img src="assets/header-dark.png#gh-dark-mode-only" alt="INNVTV Skills" width="520">
 </p>
 
 <p align="center">

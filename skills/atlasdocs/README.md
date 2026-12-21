@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.png">
-    <img src="docs/images/header-light.png" alt="Atlas Docs" width="520">
-  </picture>
+  <img src="docs/images/header-light.png#gh-light-mode-only" alt="Atlas Docs" width="520">
+  <img src="docs/images/header-dark.png#gh-dark-mode-only" alt="Atlas Docs" width="520">
 </p>
 
 <p align="center">
