@@ -1,11 +1,31 @@
 <p align="center">
-  <img src="assets/innvtv-skills-banner.svg" alt="INNVTV Skills: reusable skills for AI agents" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+    <img src="assets/header-light.png" alt="INNVTV Skills" width="520">
+  </picture>
 </p>
 
 <p align="center">
   <b>A library of reusable skills for AI agents.</b><br>
   Each skill packages instructions, templates and tools so that any capable agent can do a specialized job the same way every time.
 </p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="skills/stratadocs/"><img src="skills/stratadocs/docs/images/hero.png" alt="A Strata Doc in dark and light themes" width="100%"></a>
+      <h3><a href="skills/stratadocs/">Strata Docs</a></h3>
+      <p><code>/stratadocs</code></p>
+      <p>Interactive, zoomable architecture documents built on the <b>C4 model</b>, in one HTML file. Zoom from system context into apps and stores, then components, then code. Hover to focus on what connects, play flows step by step with reads and writes shown apart, switch on overlays by team or data sensitivity, search, and share a link to any level. Light and dark themes, works offline.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="skills/atlasdocs/"><img src="skills/atlasdocs/docs/images/hero.png" alt="An Atlas Doc in dark and light themes" width="100%"></a>
+      <h3><a href="skills/atlasdocs/">Atlas Docs</a></h3>
+      <p><code>/atlasdocs</code></p>
+      <p>A one-page map of an Azure setup, in one HTML file. Every resource group and every resource by its full name with its official Azure icon, what each one connects to, and every name checked against Azure's rules. Follows your naming convention, switches between environments, marks what a change adds to what already exists, and copies the lot as a tree or a list.</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -27,16 +47,8 @@ Because everything the skill needs is inside its folder, it travels: install it 
 
 | Skill | Invoke | What it does |
 |---|---|---|
-| [**Strata Docs**](skills/stratadocs/) | `/stratadocs` | Builds interactive, zoomable architecture documents as one HTML file, based on the C4 model: hover focus, click-to-zoom levels, playable flows and tag overlays. |
+| [**Strata Docs**](skills/stratadocs/) | `/stratadocs` | Builds interactive, zoomable architecture documents as one HTML file, based on the C4 model: four levels from context to code, hover focus, playable flows that show reads and writes apart, tag overlays, search and deep links. |
 | [**Atlas Docs**](skills/atlasdocs/) | `/atlasdocs` | Maps an Azure resource setup on one HTML page: every resource group, each resource's full name with its official Azure icon, and what it connects to, with names checked against Azure's rules. |
-
-<p align="center">
-  <a href="skills/stratadocs/"><img src="skills/stratadocs/docs/images/context.png" alt="A Strata Doc at the Context level" width="85%"></a>
-</p>
-
-<p align="center">
-  <a href="skills/atlasdocs/"><img src="skills/atlasdocs/docs/images/light.png" alt="An Atlas Doc showing Azure resource groups, resources and what they use" width="85%"></a>
-</p>
 
 ## Install
 

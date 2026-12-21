@@ -1,16 +1,17 @@
 <p align="center">
-  <img src="docs/images/strata-hero.svg" alt="Strata Docs: zoom through the layers of a system, from context down to code" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.png">
+    <img src="docs/images/header-light.png" alt="Strata Docs" width="520">
+  </picture>
 </p>
-
-<h1 align="center">Strata Docs</h1>
 
 <p align="center">
   <b>Interactive, zoomable architecture documents in a single HTML file.</b><br>
-  Invoke with <code>/stratadocs</code> · Built on the C4 model · No dependencies · Works offline
+  <code>/stratadocs</code> · Built on the C4 model · No dependencies · Works offline
 </p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" alt="A Strata Doc in use: hovering focuses a system, double-clicking zooms into it, clicking opens details, and a flow plays step by step" width="100%">
+  <img src="docs/images/hero.png" alt="A Strata Doc of the Cloud City Hotel system, shown in the dark theme and the light theme" width="100%">
 </p>
 
 ---
@@ -28,6 +29,10 @@ A **Strata Doc** is an architecture document you can explore. Instead of a stati
 It is one `.html` file. Email it, commit it next to your code, host it on any static site, or double-click to open it. Nothing to install.
 
 **`/stratadocs`** is the agent skill that makes them. Give it a codebase or a description of a system, and it discovers the architecture, writes a C4 model, builds the doc, checks it, and hands it to you.
+
+<p align="center">
+  <img src="docs/images/demo.gif" alt="A Strata Doc in use: hovering focuses a system, double-clicking zooms into it, clicking opens details, and a flow plays step by step" width="100%">
+</p>
 
 ## What it's for
 

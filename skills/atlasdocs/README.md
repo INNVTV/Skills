@@ -1,16 +1,17 @@
 <p align="center">
-  <img src="docs/images/atlas-hero.svg" alt="Atlas Docs: a one-page map of Azure resource groups, resources and their connections" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.png">
+    <img src="docs/images/header-light.png" alt="Atlas Docs" width="520">
+  </picture>
 </p>
-
-<h1 align="center">Atlas Docs</h1>
 
 <p align="center">
   <b>Your Azure resource names, groups and connections on one page, before you deploy.</b><br>
-  Invoke with <code>/atlasdocs</code> · Official Azure icons · One HTML file · Works offline
+  <code>/atlasdocs</code> · Official Azure icons · One HTML file · Works offline
 </p>
 
 <p align="center">
-  <img src="docs/images/light.png" alt="An Atlas Doc for the Cloud City Hotel sample: six colored resource groups, each listing its resources with icons, names and what they use" width="100%">
+  <img src="docs/images/hero.png" alt="An Atlas Doc of the Cloud City Hotel setup, shown in dark mode and light mode" width="100%">
 </p>
 
 ---
