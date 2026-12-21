@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png"><img src="docs/images/hero-light.png" alt="An Atlas Doc of the Cloud City Hotel setup, shown in dark mode and light mode" width="100%"></picture>
+  <img src="docs/images/hero.png" alt="An Atlas Doc of the Cloud City Hotel setup, shown in dark mode and light mode" width="100%">
 </p>
 
 ---

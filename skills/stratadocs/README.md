@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png"><img src="docs/images/hero-light.png" alt="A Strata Doc of the Cloud City Hotel system, shown in the dark theme and the light theme" width="100%"></picture>
+  <img src="docs/images/hero.png" alt="A Strata Doc of the Cloud City Hotel system, shown in the dark theme and the light theme" width="100%">
 </p>
 
 ---
