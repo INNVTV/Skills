@@ -11,13 +11,13 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="skills/stratadocs/"><img src="skills/stratadocs/docs/images/hero.png" alt="A Strata Doc in dark and light themes" width="100%"></a>
+      <a href="skills/stratadocs/"><img src="skills/stratadocs/docs/images/hero-light.png#gh-light-mode-only" alt="A Strata Doc in dark and light themes" width="100%"></a><a href="skills/stratadocs/"><img src="skills/stratadocs/docs/images/hero-dark.png#gh-dark-mode-only" alt="A Strata Doc in dark and light themes" width="100%"></a>
       <h3><a href="skills/stratadocs/">Strata Docs</a></h3>
       <p><code>/stratadocs</code></p>
       <p>Interactive, zoomable architecture documents built on the <b>C4 model</b>, in one HTML file. Zoom from system context into apps and stores, then components, then code. Hover to focus on what connects, play flows step by step with reads and writes shown apart, switch on overlays by team or data sensitivity, search, and share a link to any level. Light and dark themes, works offline.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="skills/atlasdocs/"><img src="skills/atlasdocs/docs/images/hero.png" alt="An Atlas Doc in dark and light themes" width="100%"></a>
+      <a href="skills/atlasdocs/"><img src="skills/atlasdocs/docs/images/hero-light.png#gh-light-mode-only" alt="An Atlas Doc in dark and light themes" width="100%"></a><a href="skills/atlasdocs/"><img src="skills/atlasdocs/docs/images/hero-dark.png#gh-dark-mode-only" alt="An Atlas Doc in dark and light themes" width="100%"></a>
       <h3><a href="skills/atlasdocs/">Atlas Docs</a></h3>
       <p><code>/atlasdocs</code></p>
       <p>A one-page map of an Azure setup, in one HTML file. Every resource group and every resource by its full name with its official Azure icon, what each one connects to, and every name checked against Azure's rules. Follows your naming convention, switches between environments, marks what a change adds to what already exists, and copies the lot as a tree or a list.</p>

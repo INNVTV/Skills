@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="A Strata Doc of the Cloud City Hotel system, shown in the dark theme and the light theme" width="100%">
+  <img src="docs/images/hero-light.png#gh-light-mode-only" alt="A Strata Doc of the Cloud City Hotel system, shown in the dark theme and the light theme" width="100%"><img src="docs/images/hero-dark.png#gh-dark-mode-only" alt="A Strata Doc of the Cloud City Hotel system, shown in the dark theme and the light theme" width="100%">
 </p>
 
 ---
