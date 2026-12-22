@@ -20,6 +20,7 @@ An **Atlas Doc** is a one-page map of an Azure setup, planned or already running
 
 - **What is everything called?** Every resource is shown by its full name, exactly as it will be deployed.
 - **Where does it live?** Each resource group is a colored box, and each resource sits inside its group with its official Azure icon.
+- **What is inside, and what is around it?** Secrets in a Key Vault, images in a registry, queues and containers are listed under their resource. The Azure DevOps or GitHub organization that deploys it all, and any system outside Azure, get their own sections.
 - **What depends on what?** Each resource lists what it uses as small tags, such as `kv · secrets`. Hover a resource and everything unrelated fades.
 
 It is one `.html` file. Commit it next to your infrastructure code, attach it to a pull request, or double-click to open it. Nothing to install.
@@ -41,7 +42,7 @@ It is a sister to [Strata Docs](../stratadocs/). Strata explains how a system wo
 
 ## What the skill does
 
-1. **Gathers the setup.** It reads your infrastructure-as-code, pipelines and config to find resources, resource groups and connections, and asks only about what the files can't tell it.
+1. **Gathers the setup.** It reads your infrastructure-as-code, pipelines and config to find resources, resource groups and connections, and asks only about what the files can't tell it. Every time, without being asked, it also sweeps for what is inside each resource, identities, alerts, the repositories and pipelines that deliver the code, and systems outside Azure. Each of those ends up on the page or is noted as checked, so nothing is left out silently. Ask it to take any of them off and it stays off.
 2. **Follows your naming convention.** If your existing names follow a pattern, it uses that pattern and tells you what it found. If there is nothing to go on, it proposes a convention, shows a couple of alternatives, and builds with its pick so you can see it. If your names follow two patterns, it asks which one wins.
 3. **Works out your environments.** It finds which environments you have and what you call them, and whether you separate them by resource group or by subscription.
 4. **Fetches the current Azure icons** from Microsoft's official download, so new and redesigned icons arrive without updating the skill.
@@ -52,7 +53,7 @@ The skill never hand-writes the page. Every Atlas Doc runs on the same engine, s
 
 ## What an Atlas Doc looks like
 
-All of these come from the [worked example](examples/cloud-city-hotel.atlas.html), a hotel booking system for Cloud City with 21 resources in 6 resource groups. Download it and open it in a browser to try it.
+All of these come from the [worked example](examples/cloud-city-hotel.atlas.html), a hotel booking system for Cloud City with 23 resources in 6 resource groups, the Azure DevOps project that deploys it, and the payments service it calls. Download it and open it in a browser to try it.
 
 The same system is documented as a [Strata Doc](../stratadocs/examples/cloud-city-hotel.html), which shows how it works: who uses it, how a booking flows through it, and what the worker and the reports job do.
 
@@ -70,6 +71,11 @@ The page opens in your system's theme, and the switch at the top right changes i
 When a change adds to a setup that already runs, new resources get a dashed green outline and a New badge. New things inside an existing resource are listed too, such as new secrets in a Key Vault or new images in a container registry, and the resource says how many are new inside. Switch between All, New and Existing, and turn on "Hide the rest" to see only what the change creates.
 
 <img src="docs/images/new-only.png" alt="The New view with the rest hidden: two new container apps, three new data services, and the new secrets and images inside the existing Key Vault and registry" width="100%">
+
+### Delivery and outside systems
+Below the resource groups, the page shows what sits beside Azure: the organization and project, its repositories, pipelines, service connections and deployment environments, and any system outside Azure. They connect like everything else, so a pipeline shows the registry it pushes to and the app it deploys.
+
+<img src="docs/images/delivery.png" alt="The Azure DevOps section: one project with three repositories, four pipelines, two service connections and a deployment environment, with the new ones outlined" width="100%">
 
 ### Name checks
 A name close to its limit is noted in amber, such as "31 of 32 characters". A name that breaks a rule is flagged in red, right next to the name.

@@ -79,6 +79,18 @@ footer p{margin:0 0 6px;max-width:90ch}
 .sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:var(--card);transition:transform .2s}
 .sw[aria-checked=true] i{background:var(--ink)}.sw[aria-checked=true] i::after{transform:translateX(14px)}
 .sw:disabled{opacity:.45;cursor:default}
+/* sections: what sits beside the Azure resources, such as an Azure DevOps organization or a system outside Azure */
+.sec{column-span:all;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 18px;padding-bottom:9px;border-bottom:1px solid var(--line);color:var(--mute);font-size:14px}
+.sec~.sec{margin-top:8px}
+.sec .az,.sec .gl{width:22px;height:22px}
+.sec span{font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.sec b{font:700 15px 'JetBrains Mono',monospace;color:var(--ink);word-break:break-all}
+.gl{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.g{border-radius:9px;background:color-mix(in srgb,var(--c) 12%,var(--card));border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));color:color-mix(in srgb,var(--c) 65%,var(--ink))}
+.ico .gl{width:24px;height:24px}.rg h2 .gl{width:20px;height:20px}.uses .gl{width:14px;height:14px}
+/* a section with one group uses the full width, and its rows flow into columns */
+.rg.wide{column-span:all;columns:4 380px;column-gap:14px}.rg.wide>header{column-span:all}.rg.wide>.res{break-inside:avoid}.rg.wide>.more{column-span:all}
+.cap{display:block;font:600 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -118,8 +130,27 @@ if (!GROUPS.length || !RES.length) { $('problem').hidden = false; $('problem').t
 const R = Object.fromEntries(RES.map(r => [r.id, r]));
 const PALETTE = ['#0a7ea4', '#0a5cff', '#7a4cd9', '#c2410c', '#b87400', '#5c6b7a', '#00857a', '#a2196b'];
 let ENV = M.defaultEnvironment || (ENVS.length ? ENVS[ENVS.length - 1].id : '');
-const nameOf = x => { const n = x.name; return typeof n === 'string' ? n.replaceAll('{env}', ENV) : (n && n[ENV]) || ''; };
-const inEnv = x => !x.environments || !ENV || x.environments.includes(ENV);
+const nameOf = x => { const n = x.name; return typeof n === 'string' ? n.replaceAll('{env}', ENV) : (n && (n[ENV] ?? Object.values(n)[0])) || ''; };
+// "shared": true is one thing that serves every environment, so it shows in all of them
+const inEnv = x => x.shared || !x.environments || !ENV || x.environments.includes(ENV);
+/* sections hold what is not an Azure resource: delivery (an Azure DevOps or GitHub organization) and systems outside Azure */
+const SECS = M.sections || [], SEC = Object.fromEntries(SECS.map(s => [s.id, s])), G = Object.fromEntries(GROUPS.map(g => [g.id, g]));
+const secOf = g => (g && g.section && SEC[g.section]) || null, outside = r => !!secOf(G[r.group]);
+const SECLABEL = { delivery: 'Delivery', external: 'Outside Azure' };
+// generic line glyphs for things Microsoft's Azure icon set has no icon for
+const GLYPHS = {
+  repo: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-12 3-12 8"/>',
+  pipeline: '<rect x="2" y="9" width="5" height="6" rx="1"/><rect x="9.5" y="9" width="5" height="6" rx="1"/><rect x="17" y="9" width="5" height="6" rx="1"/><path d="M7 12h2.5M14.5 12H17"/>',
+  connection: '<path d="M9 15l6-6M10.5 6.5L12 5a4 4 0 0 1 5.7 5.7l-1.5 1.5M13.5 17.5L12 19a4 4 0 0 1-5.7-5.7l1.5-1.5"/>',
+  environment: '<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
+  variables: '<path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/>',
+  bucket: '<path d="M4 6l2 14h12l2-14"/><ellipse cx="12" cy="6" rx="8" ry="2.5"/>',
+  package: '<path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+  project: '<path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+const glyphFor = x => GLYPHS[x.glyph] ? x.glyph : (k => /repo|source/.test(k) ? 'repo' : /pipeline|workflow|build|release/.test(k) ? 'pipeline' : /connection|credential|federat/.test(k) ? 'connection' : /environment|approval/.test(k) ? 'environment' : /variable|library/.test(k) ? 'variables' : /bucket|blob|\bs3\b/.test(k) ? 'bucket' : /feed|artifact|package/.test(k) ? 'package' : /project|team|board/.test(k) ? 'project' : 'external')(String(x.kind || '').toLowerCase());
+const glyph = k => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[k] || GLYPHS.external}</svg>`;
 const icon = key => key ? `<svg class="az" viewBox="0 0 18 18" aria-hidden="true"><use href="#az-${esc(key)}"/></svg>` : '<span class="none"></span>';
 const groups = () => GROUPS.filter(inEnv), resIn = g => RES.filter(r => r.group === g.id && inEnv(r));
 /* new versus existing: a resource, a group, or an item inside a resource (a secret, an image) can be marked "state": "new" */
@@ -134,29 +165,47 @@ const visRes = g => resIn(g).filter(r => !HIDE || resOk(r)), visItems = r => ite
 // with "Hide the rest" on, a resource group with nothing left to show is left out too
 const visGroups = () => groups().filter(g => !HIDE || visRes(g).length || (FILTER === 'new' && st(g) === 'new'));
 const iname = i => String(i.name).replaceAll('{env}', ENV);
-const subsNow = () => SUBS.filter(s => inEnv(s) && groups().some(g => (g.subscription || SUBS[0]?.id) === s.id));
+const subOf = g => g.subscription || SUBS[0]?.id;
+const subsNow = () => SUBS.filter(s => groups().some(g => !secOf(g) && subOf(g) === s.id));
+// a resource shows its Azure icon, or a generic glyph when it sits in a section and has none
+const mark = r => r.icon ? icon(r.icon) : outside(r) ? glyph(glyphFor(r)) : icon(null);
+const secMark = s => s.icon ? icon(s.icon) : glyph(s.kind === 'delivery' ? 'pipeline' : 'external');
+// the page in order: the Azure resource groups first, then each section
+const blocks = gs => [{ sec: null, groups: gs.filter(g => !secOf(g)) }, ...SECS.map(s => ({ sec: s, groups: gs.filter(g => g.section === s.id) }))].filter(b => b.groups.length);
+const serves = () => ENVS.length > 1 ? (ENVS.length > 2 ? 'Serves every environment' : `Serves ${ENVS.map(e => e.id).join(' and ')}`) : '';
+const COVER = { contents: 'what is inside each resource', identity: 'identities and role assignments', monitoring: 'alerts and monitoring', delivery: 'repositories and pipelines', external: 'systems outside Azure' };
+function coverage() {
+  const by = { omitted: [], none: [], unknown: [] };
+  for (const [k, v] of Object.entries(M.coverage || {})) { const s = typeof v === 'string' ? v : v && v.status; if (by[s] && COVER[k]) by[s].push(COVER[k]); }
+  const say = (t, a) => a.length ? `${t} ${a.join(', ')}.` : '';
+  return [say('Left out on request:', by.omitted), say('Checked and found none:', by.none), say('Not checked:', by.unknown)].filter(Boolean).join(' ');
+}
 
 function draw() {
-  const gs = groups(), all = gs.flatMap(resIn), n = all.length, subs = subsNow();
+  const gs = groups(), all = gs.flatMap(resIn), subs = subsNow(), azg = gs.filter(g => !secOf(g)), n = azg.flatMap(resIn).length, total = all.length;
+  const heads = blocks(gs).some(b => b.sec);
   const nn = all.filter(r => st(r) === 'new').length, ni = all.filter(r => st(r) !== 'new').reduce((a, r) => a + itemsOf(r).filter(i => st(i) === 'new').length, 0);
   document.title = M.meta?.title || 'Atlas Doc';
   $('title').textContent = M.meta?.title || 'Atlas Doc';
   $('summary').innerHTML = [
-    [subs.length ? `Subscription${subs.length > 1 ? 's' : ''} ${subs.map(s => `<b class="mono">${esc(nameOf(s))}</b>`).join(', ')}` : '', ENV ? `environment <b class="mono">${esc(ENV)}</b>` : '', `${n} resource${n === 1 ? '' : 's'} in ${gs.length} resource group${gs.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '),
-    STATEFUL ? `<span class="cnt">${nn} new resource${nn === 1 ? '' : 's'}${ni ? ` and ${ni} addition${ni === 1 ? '' : 's'} to existing ones` : ''}</span> · ${n - nn} already exist${n - nn === 1 ? 's' : ''}. Dashed outlines are new.` : '',
+    [subs.length ? `Subscription${subs.length > 1 ? 's' : ''} ${subs.map(s => `<b class="mono">${esc(nameOf(s))}</b>`).join(', ')}` : '', ENV ? `environment <b class="mono">${esc(ENV)}</b>` : '', `${n} resource${n === 1 ? '' : 's'} in ${azg.length} resource group${azg.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '),
+    heads ? 'Also shown: ' + blocks(gs).filter(b => b.sec).map(b => { const k = b.groups.flatMap(resIn).length; return `${esc(b.sec.label || SECLABEL[b.sec.kind] || 'Section')} <b class="mono">${esc(nameOf(b.sec))}</b> with ${k} item${k === 1 ? '' : 's'}`; }).join(' · ') : '',
+    STATEFUL ? `<span class="cnt">${nn} new resource${nn === 1 ? '' : 's'}${ni ? ` and ${ni} addition${ni === 1 ? '' : 's'} to existing ones` : ''}</span> · ${total - nn} already exist${total - nn === 1 ? 's' : ''}. Dashed outlines are new.` : '',
     M.naming?.pattern?.length ? `Names follow <b class="mono">${esc(M.naming.pattern.join(M.naming.separator ?? '-'))}</b>. Each resource lists what it uses.` : 'Each resource lists what it uses.',
     'Hover a resource to highlight what it is connected to. Click to keep it highlighted, and click again to release.'
   ].filter(Boolean).join('<br>');
   const vg = visGroups(), hg = gs.length - vg.length;
-  $('main').innerHTML = vg.map((g, i) => `<section class="rg" data-state="${st(g)}" style="--c:${esc(g.color || PALETTE[GROUPS.indexOf(g) % PALETTE.length])}"><header><h2>${icon(M.groupIcon)}${esc(nameOf(g))}${g.state === 'new' ? '<i class="nw">New</i>' : ''}</h2><p>${esc(g.purpose)}</p></header>${visRes(g).map(r => {
+  const head = b => !heads ? '' : b.sec ? `<div class="sec">${secMark(b.sec)}<span>${esc(b.sec.label || SECLABEL[b.sec.kind] || 'Section')}</span><b>${esc(nameOf(b.sec))}</b>${b.sec.detail ? esc(b.sec.detail) : ''}</div>`
+    : `<div class="sec">${M.subIcon ? icon(M.subIcon) : ''}<span>Azure</span>${subs.map(s => `<b>${esc(nameOf(s))}</b>`).join('')}</div>`;
+  $('main').innerHTML = blocks(vg).map(b => head(b) + b.groups.map(g => `<section class="rg${b.sec && b.groups.length === 1 ? ' wide' : ''}" data-state="${st(g)}" style="--c:${esc(g.color || PALETTE[GROUPS.indexOf(g) % PALETTE.length])}"><header>${g.label ? `<span class="cap">${esc(g.label)}</span>` : ''}<h2>${secOf(g) ? (g.icon ? icon(g.icon) : glyph('project')) : icon(M.groupIcon)}${esc(nameOf(g))}${g.state === 'new' ? '<i class="nw">New</i>' : ''}</h2><p>${[esc(g.purpose), g.shared ? serves() : ''].filter(Boolean).join(' · ')}</p></header>${visRes(g).map(r => {
     const name = nameOf(r), near = r.max && name.length >= r.max * .9 && name.length <= r.max, bad = (r.issues && r.issues[ENV]) || (typeof r.name === 'string' && r.issues && r.issues['*']) || [];
     const its = visItems(r), newIn = st(r) === 'new' ? 0 : itemsOf(r).filter(i => st(i) === 'new').length;
     const uses = (r.uses || []).filter(u => R[u.to] && inEnv(R[u.to]));
-    return `<div class="res${r.parent ? ' child' : ''}${resOk(r) ? '' : ' off'}${FILTER === 'new' && newIn ? ' host' : ''}" data-id="${esc(r.id)}" data-state="${st(r)}" tabindex="0" role="button" aria-pressed="false"><div class="ico">${icon(r.icon)}</div><b>${esc(name)}${st(r) === 'new' ? '<i class="nw">New</i>' : newIn ? `<i class="nw in">${newIn} new inside</i>` : ''}</b><div class="t">${[esc(r.kind), esc(r.detail), r.parent && R[r.parent] ? `on ${esc(nameOf(R[r.parent]))}` : '', near ? `<em>${name.length} of ${r.max} characters</em>` : '', ...bad.map(b => `<span class="flag">${esc(b)}</span>`)].filter(Boolean).join(' · ')}</div>${
-      uses.length ? `<div class="uses">uses ${uses.map(u => `<span data-t="${esc(u.to)}" title="${esc(nameOf(R[u.to]))}">${icon(R[u.to].icon)}${esc(R[u.to].short || u.to)}${u.label ? ` · ${esc(u.label)}` : ''}</span>`).join('')}</div>` : ''}${
+    return `<div class="res${r.parent ? ' child' : ''}${resOk(r) ? '' : ' off'}${FILTER === 'new' && newIn ? ' host' : ''}" data-id="${esc(r.id)}" data-state="${st(r)}" tabindex="0" role="button" aria-pressed="false"><div class="ico${!r.icon && outside(r) ? ' g' : ''}">${mark(r)}</div><b>${esc(name)}${st(r) === 'new' ? '<i class="nw">New</i>' : newIn ? `<i class="nw in">${newIn} new inside</i>` : ''}</b><div class="t">${[esc(r.kind), esc(r.detail), r.parent && R[r.parent] ? `on ${esc(nameOf(R[r.parent]))}` : '', r.shared && !g.shared ? serves() : '', near ? `<em>${name.length} of ${r.max} characters</em>` : '', ...bad.map(b => `<span class="flag">${esc(b)}</span>`)].filter(Boolean).join(' · ')}</div>${
+      uses.length ? `<div class="uses">uses ${uses.map(u => `<span data-t="${esc(u.to)}" title="${esc(nameOf(R[u.to]))}">${mark(R[u.to])}${esc(R[u.to].short || u.to)}${u.label ? ` · ${esc(u.label)}` : ''}</span>`).join('')}</div>` : ''}${
       its.length ? `<ul class="items">${its.map(i => `<li data-state="${itemSt(r, i)}"${itemOk(r, i) ? '' : ' class="off"'}>${esc(iname(i))}${i.kind ? `<small>${esc(i.kind)}</small>` : ''}${st(r) !== 'new' && st(i) === 'new' ? '<i class="nw">New</i>' : ''}</li>`).join('')}</ul>` : ''}</div>`;
-  }).join('')}${(h => h ? `<p class="more">${h} ${FILTER === 'new' ? 'existing' : 'new'} resource${h === 1 ? '' : 's'} hidden</p>` : '')(resIn(g).length - visRes(g).length)}</section>`).join('') + (hg ? `<p class="more gone">${hg} resource group${hg === 1 ? '' : 's'} with nothing ${FILTER === 'new' ? 'new' : 'existing'} ${hg === 1 ? 'is' : 'are'} hidden.</p>` : '');
-  $('foot').innerHTML = [M.meta?.note, M.meta?.updated ? `Updated ${M.meta.updated}.` : '', M.icons?.version ? `Icons are Microsoft's Azure architecture icons, version ${M.icons.version}.` : ''].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
+  }).join('')}${(h => h ? `<p class="more">${h} ${FILTER === 'new' ? 'existing' : 'new'} resource${h === 1 ? '' : 's'} hidden</p>` : '')(resIn(g).length - visRes(g).length)}</section>`).join('')).join('') + (hg ? `<p class="more gone">${hg} group${hg === 1 ? '' : 's'} with nothing ${FILTER === 'new' ? 'new' : 'existing'} ${hg === 1 ? 'is' : 'are'} hidden.</p>` : '');
+  $('foot').innerHTML = [M.meta?.note, coverage(), M.meta?.updated ? `Updated ${M.meta.updated}.` : '', M.icons?.version ? `Icons are Microsoft's Azure architecture icons, version ${M.icons.version}.` : ''].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
 }
 
 /* the one interaction: hover to highlight what a resource uses and what uses it, click to keep it */
@@ -182,8 +231,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(null)
 
 /* copies are names only, for the environment being viewed */
 function tree() {
-  const out = [], subs = subsNow(), blocks = subs.length ? subs.map(s => [nameOf(s), visGroups().filter(g => (g.subscription || SUBS[0]?.id) === s.id)]) : [[null, visGroups()]];
-  blocks.forEach(([sub, gs], bi) => {
+  const out = [], subs = subsNow(), vg = visGroups(), az = vg.filter(g => !secOf(g));
+  const parts = [...(subs.length ? subs.map(s => [nameOf(s), az.filter(g => subOf(g) === s.id)]) : [[null, az]]), ...blocks(vg).filter(b => b.sec).map(b => [nameOf(b.sec), b.groups])].filter(p => p[1].length);
+  parts.forEach(([sub, gs], bi) => {
     if (bi) out.push('');
     if (sub) out.push(sub);
     gs.forEach((g, gi) => {
@@ -196,7 +246,7 @@ function tree() {
   });
   return '```text\n' + out.join('\n') + '\n```';
 }
-const list = () => visGroups().map(g => `${nameOf(g)}\n` + visRes(g).map(r => [`  ${nameOf(r)}`, ...visItems(r).map(i => `    ${iname(i)}`)].join('\n')).join('\n')).join('\n\n');
+const list = () => blocks(visGroups()).flatMap(b => b.groups).map(g => `${nameOf(g)}\n` + visRes(g).map(r => [`  ${nameOf(r)}`, ...visItems(r).map(i => `    ${iname(i)}`)].join('\n')).join('\n')).join('\n\n');
 async function copy(txt) { const t = $('toast'); try { await navigator.clipboard.writeText(txt); t.textContent = 'Copied.'; } catch { t.textContent = 'Copy was blocked here.'; } setTimeout(() => t.textContent = '', 4000); }
 $('cmd').onclick = () => copy(tree());
 $('ctxt').onclick = () => copy(list());

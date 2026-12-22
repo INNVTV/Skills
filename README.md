@@ -46,7 +46,7 @@ Because everything the skill needs is inside its folder, it travels: install it 
 | Skill | Invoke | What it does |
 |---|---|---|
 | [**Strata Docs**](skills/stratadocs/) | `/stratadocs` | Builds interactive, zoomable architecture documents as one HTML file, based on the C4 model: four levels from context to code, hover focus, playable flows that show reads and writes apart, tag overlays, search and deep links. |
-| [**Atlas Docs**](skills/atlasdocs/) | `/atlasdocs` | Maps an Azure resource setup on one HTML page: every resource group, each resource's full name with its official Azure icon, and what it connects to, with names checked against Azure's rules. |
+| [**Atlas Docs**](skills/atlasdocs/) | `/atlasdocs` | Maps an Azure resource setup on one HTML page: every resource group, each resource's full name with its official Azure icon, and what it connects to, with names checked against Azure's rules. Also shows what is inside each resource, what a change adds, and the pipelines that deploy it. |
 
 ## Install
 

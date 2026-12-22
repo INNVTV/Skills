@@ -11,6 +11,8 @@ An **Atlas Doc** is one self-contained HTML page that shows an Azure setup, plan
 - Each **resource** is a row with its official Azure icon, its full name, what it is, and one detail.
 - **Connections** are small "uses" tags on the row, such as `kv · secrets`. Hovering a resource highlights what it uses and what uses it.
 - A name that breaks an Azure rule is flagged in red next to the name. A name close to its length limit is noted.
+- **What is inside a resource** is listed under it: the secrets in a Key Vault, the images in a registry, the queues and containers.
+- **What sits beside Azure** has its own sections below the resource groups: the Azure DevOps or GitHub organization with its repositories, pipelines and service connections, and systems outside Azure that the setup depends on.
 - Two buttons copy the names as a Markdown tree or a plain text list. The page works in light and dark mode, and has an environment dropdown when there is more than one environment.
 
 The point is to let someone look at the names and the structure before they commit to them. It is a one-page picture, not an application. Everything comes from one JSON **model** that you write. A tested engine in `assets/atlas-template.html` handles the rendering.
@@ -29,6 +31,25 @@ Default to putting both in a `docs/architecture/` folder of the user's repositor
 Find out, or infer and state, which resources exist or are planned, how they are grouped, and how they connect. When a codebase is available, read it before asking: Bicep, Terraform, ARM templates, deployment pipelines, app settings, connection strings in sample config, and any existing resource names in scripts or docs. Ask the user only about what the files can't tell you.
 
 Work out whether this is a change to something that already runs. If some resources are already deployed and the work adds to them, note for each resource whether it exists or is new, and note what the change adds inside existing resources: new secrets in a Key Vault, new images in a registry, new queues, containers, databases or app settings. Deployed state, a main branch versus a feature branch, a pull request diff and the user's own description are all evidence. If you cannot tell whether a resource already exists, ask.
+
+**Sweep every area below, every time, without being asked.** People notice what a doc leaves out, and they should not have to ask for any of this twice. For each area, look, put what you find in the model, and record the outcome in the model's `coverage` block (step 5).
+
+| Area | What to look for | Where it usually shows |
+|---|---|---|
+| `contents` | What is inside each resource: Key Vault secrets, keys and certificates; registry repositories and images; storage containers, queues, tables and shares; Cosmos DB databases and containers; SQL databases; Service Bus queues and topics; app settings that point at a secret. | Secret references in app settings and pipeline variables, `az keyvault secret set` in scripts, Dockerfiles and image tags in pipelines, connection code, infrastructure-as-code child resources. |
+| `identity` | Managed identities, and which resource uses which. Role assignments and access policies that the change adds. | `identity` blocks, `az role assignment`, federated credentials, access policy lists. |
+| `monitoring` | Alert rules, action groups, dashboards and workbooks. | Infrastructure-as-code, `az monitor` in scripts, runbooks, the user's description. |
+| `delivery` | How the code gets there: the Azure DevOps or GitHub organization, its project, repositories, pipelines or workflows, service connections, deployment environments with their approvals, and variable groups. | `azure-pipelines*.yml`, `.github/workflows`, the git remote, pipeline and deployment docs. |
+| `external` | Systems outside Azure that the setup depends on: another cloud's storage, a payment or email provider, an on-premises system. | Secrets named after another provider, outbound URLs in config, SDKs for other clouds. |
+
+Each area ends in one of four outcomes:
+
+- `included`: you found some and it is in the model.
+- `none`: you looked and there is nothing. Say so in the handover.
+- `omitted`: the user asked you to leave it out. Take it out of the model and keep this record, so a later rebuild does not bring it back.
+- `unknown`: you could not check. Ask the user once, and if there is no answer, say in the handover that it was not checked.
+
+Never leave an area out silently. When the work is a change to a running setup, the things the change adds inside existing resources and in delivery are the part readers most want to see, so mark each of them new.
 
 ### 2. Settle the naming convention
 
@@ -108,6 +129,10 @@ Modeling rules:
 - **Keep labels short.** A `uses` label is one or two words, such as "secrets", "reads and writes" or "image". `detail` is one fact.
 - **Keep ids short and readable**, such as `kv`, `api` or `sqldb`, because they appear on the "uses" tags.
 - **Mark what is new when the setup is partly deployed.** Set `"state": "new"` on resources and groups the change creates and `"state": "existing"` on the rest. List new things inside an existing resource as `items`, such as `{ "name": "cosmos-primary-key", "kind": "secret", "state": "new" }`, with a few existing items for context. Items are names only: never put a secret value, key or connection string in the model. Leave `state` out entirely when everything is new or everything exists.
+- **List what is inside.** Give a resource `items` for the named things inside it that matter here, new and existing, and keep each list short. A vault, registry, storage account, Cosmos DB account or Service Bus namespace that something uses must have `items`, or `"items": []` when you checked and nothing inside is worth showing.
+- **Put delivery and outside systems in sections.** A `sections` entry is an Azure DevOps or GitHub organization (`"kind": "delivery"`) or a system outside Azure (`"kind": "external"`). A group with `"section": "<id>"` is a project or a service inside it, and its resources are repositories, pipelines, service connections, environments, variable groups, buckets and the like. Connect them with `uses` like anything else: a pipeline uses its repository, its service connections and the registry it pushes to, and it deploys the app or job. Never model an organization as a subscription or a project as a resource group. Azure name rules do not apply inside a section, and a thing there needs no `icon` (it gets a plain glyph chosen from its `kind`).
+- **Mark what serves every environment.** One registry, vault or resource group used by dev and production alike is a single entry with `"shared": true` and its one real name. Do not list it twice.
+- **Record the sweep.** Add `"coverage": { "contents": "included", "identity": "included", "monitoring": "none", "delivery": "included", "external": "omitted" }` with the outcome for each area from step 1. An entry can also be `{ "status": "omitted", "note": "why" }`.
 - **Describe the environment separation with structure.** One subscription holding a set of groups per environment needs nothing extra. One subscription per environment is a subscription whose name contains `{env}`, or one subscription entry per environment with `environments` set.
 
 ### 6. Build and check the names
@@ -118,6 +143,8 @@ node <skill-dir>/scripts/build.mjs --check model.atlas.json          # validates
 ```
 
 The build checks every name in every environment against the rules in `assets/naming-rules.json`: length limits (such as 24 characters for Key Vault and storage accounts, and 32 for container apps and jobs), allowed characters (including services that forbid hyphens), and two resources of one kind with the same name. Problems are printed as warnings and shown in red on the page.
+
+The build also checks the sweep. It warns when a `coverage` area is not recorded or is `unknown`, when an area says `included` but the model shows nothing of that kind, when a vault, registry or store that something uses lists nothing inside, and when a new app or job pulls from a registry that lists no new image. Do not deliver with one of these warnings unanswered: fill the gap, or record the area as `none` or `omitted`.
 
 When a name fails, suggest the smallest change that fixes it, such as a shorter value for one part, and let the user decide. Do not quietly rename things. For a service the rules file does not cover, look up its limits in Microsoft's "Naming rules and restrictions for Azure resources" and set `rule` on the resource. Tell the user which names must be globally unique, because those become public hostnames and should be checked for availability before deploying.
 
@@ -139,7 +166,9 @@ Give the user the `.atlas.html` file, the `.atlas.json` model, and a short note 
 - Which naming convention the doc uses, and whether you derived it or proposed it.
 - Which environments it shows and how they are separated.
 - Any name that fails a rule or sits close to a limit, with your suggested fix.
+- What the sweep covered: one line per area that is `none`, `omitted` or `unknown`, such as "No alert rules found" or "I could not see your pipelines, so delivery is not shown".
 - Anything you assumed, so they can correct it.
+- That they can ask you to take anything off the page, such as the delivery section or a list of existing secrets.
 - How to use it: "Hover a resource to see what it's connected to, click to keep the highlight, and use the buttons at the top right to copy the names."
 
 ## Design rules for the engine
@@ -147,6 +176,7 @@ Give the user the `.atlas.html` file, the `.atlas.json` model, and a short note 
 These describe how `assets/atlas-template.html` behaves. Keep to them if you ever change the template.
 
 - **One page, one visual system.** Resource groups as boxes, resources as rows, connections as "uses" tags. No tabs, settings panels or connection lines.
+- **Sections follow the Azure resource groups.** A delivery organization or an outside system gets a labeled divider and the same boxes and rows. Things there use a plain line glyph, never an Azure icon that belongs to another service. A section with one group uses the full width. The foot of the page says which areas were left out on request, checked with nothing found, or not checked.
 - **Resource groups must be easy to tell apart.** Each has its own color for its border, a tinted header band and a light tint behind its resources. Light mode needs noticeably stronger tints and borders than feel natural, or the groups wash out on white.
 - **Use the width.** Resource groups flow into columns: one on a phone, two or three on a laptop, four on a wide screen.
 - **Controls are few and small.** Two copy buttons, the light and dark switch, and two that appear only when they apply: the environment dropdown when there is more than one environment, and the All, New and Existing control with its "Hide the rest" switch when the model marks anything as new.
@@ -160,6 +190,10 @@ These describe how `assets/atlas-template.html` behaves. Keep to them if you eve
 
 Read the `.atlas.json` next to the doc. If it's missing, extract the JSON from the doc's `atlas-model` script block. Edit the model, refresh the icons, and rebuild with the current template so the doc picks up engine improvements. Keep the saved naming convention and environments unless the user asks to change them.
 
+Run the sweep from step 1 again for whatever the model's `coverage` does not record or records as `unknown`. Older models have no `coverage` at all, so sweep every area for those. Leave an `omitted` area out.
+
+**When the user asks to take something off the page**, such as the delivery section, monitoring, or the existing secrets, remove it from the model, set that area's `coverage` to `omitted` (for part of an area, say what was left out in the entry's `note`), and rebuild. Do not ask again in later sessions; the record in the model is the answer.
+
 ## Reference files
 
 - `references/model-schema.md` is the full model schema, with every field and what the build checks.
@@ -167,4 +201,4 @@ Read the `.atlas.json` next to the doc. If it's missing, extract the JSON from t
 - `assets/naming-rules.json` holds Azure's naming limits for common services, keyed by icon.
 - `scripts/build.mjs` validates a model, checks its names and builds the doc.
 - `scripts/update-icons.mjs` refreshes `assets/azure-icons.json` from Microsoft's official icon download.
-- `examples/cloud-city-hotel.atlas.json` and `examples/cloud-city-hotel.atlas.html` are a complete worked example: 21 resources in 6 resource groups across two environments.
+- `examples/cloud-city-hotel.atlas.json` and `examples/cloud-city-hotel.atlas.html` are a complete worked example: 23 resources in 6 resource groups across two environments, with an Azure DevOps section and an outside system.

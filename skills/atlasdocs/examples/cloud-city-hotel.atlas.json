@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Cloud City Hotel",
-    "updated": "2026-12-20",
-    "note": "Sample setup, invented to show what an Atlas Doc looks like. Here the booking site already runs, and a change adds an event-driven worker and a daily reports job."
+    "updated": "2026-12-22",
+    "note": "Sample setup, invented to show what an Atlas Doc looks like. Here the booking site already runs, and a change adds an event-driven worker and a daily reports job, with the secrets, images, alert and pipelines they need."
   },
   "naming": {
     "pattern": [
@@ -63,6 +63,22 @@
       "name": "cloudcity-hotel-net-rg-{env}",
       "purpose": "Private network, subnets and private endpoints",
       "subscription": "main"
+    },
+    {
+      "id": "proj",
+      "section": "ado",
+      "label": "Project",
+      "name": "Cloud City Hotel",
+      "purpose": "Code, pipelines and the sign-ins they deploy with",
+      "state": "existing"
+    },
+    {
+      "id": "pay",
+      "section": "out",
+      "label": "Service",
+      "name": "Payments",
+      "purpose": "Card payments for bookings",
+      "state": "existing"
     }
   ],
   "resources": [
@@ -220,6 +236,10 @@
         {
           "to": "appi",
           "label": "telemetry"
+        },
+        {
+          "to": "payapi",
+          "label": "charges cards"
         }
       ],
       "state": "existing"
@@ -489,6 +509,36 @@
       "state": "existing"
     },
     {
+      "id": "alert",
+      "name": "cloudcity-hotel-queue-backlog-alert-{env}",
+      "kind": "Alert rule",
+      "icon": "alerts",
+      "group": "shared",
+      "detail": "Fires when booking-events waits over 10 minutes",
+      "short": "backlog alert",
+      "uses": [
+        {
+          "to": "sb",
+          "label": "watches"
+        },
+        {
+          "to": "ag",
+          "label": "notifies"
+        }
+      ],
+      "state": "new"
+    },
+    {
+      "id": "ag",
+      "name": "cloudcity-hotel-ops-ag-{env}",
+      "kind": "Action group",
+      "icon": "monitor",
+      "group": "shared",
+      "detail": "Emails the operations desk",
+      "short": "ops",
+      "state": "new"
+    },
+    {
       "id": "vnet",
       "name": "cloudcity-hotel-vnet-{env}",
       "kind": "Virtual network",
@@ -496,6 +546,228 @@
       "group": "net",
       "detail": "10.40.0.0/16",
       "state": "existing"
+    },
+    {
+      "id": "repo-web",
+      "name": "hotel-web",
+      "kind": "Git repository",
+      "group": "proj",
+      "detail": "Booking site and staff portal",
+      "state": "existing"
+    },
+    {
+      "id": "repo-api",
+      "name": "hotel-api",
+      "kind": "Git repository",
+      "group": "proj",
+      "detail": "REST API",
+      "state": "existing"
+    },
+    {
+      "id": "repo-workers",
+      "name": "hotel-workers",
+      "kind": "Git repository",
+      "group": "proj",
+      "detail": "Worker and reports job",
+      "state": "new",
+      "items": [
+        {
+          "name": "azure-pipelines-worker.yml",
+          "kind": "pipeline file"
+        },
+        {
+          "name": "azure-pipelines-reports-job.yml",
+          "kind": "pipeline file"
+        }
+      ]
+    },
+    {
+      "id": "pl-web",
+      "name": "hotel-web-deploy",
+      "kind": "Pipeline",
+      "group": "proj",
+      "detail": "Builds and deploys both web apps",
+      "state": "existing",
+      "uses": [
+        {
+          "to": "repo-web",
+          "label": "source"
+        },
+        {
+          "to": "sc-dev",
+          "label": "signs in"
+        },
+        {
+          "to": "sc-prd",
+          "label": "signs in"
+        },
+        {
+          "to": "web",
+          "label": "deploys"
+        },
+        {
+          "to": "admin",
+          "label": "deploys"
+        }
+      ]
+    },
+    {
+      "id": "pl-api",
+      "name": "hotel-api-deploy",
+      "kind": "Pipeline",
+      "group": "proj",
+      "detail": "Builds the image, deploys to dev, then prd after approval",
+      "state": "existing",
+      "uses": [
+        {
+          "to": "repo-api",
+          "label": "source"
+        },
+        {
+          "to": "sc-dev",
+          "label": "signs in"
+        },
+        {
+          "to": "sc-prd",
+          "label": "signs in"
+        },
+        {
+          "to": "env-prd",
+          "label": "approval"
+        },
+        {
+          "to": "cr",
+          "label": "pushes image"
+        },
+        {
+          "to": "api",
+          "label": "deploys"
+        }
+      ]
+    },
+    {
+      "id": "pl-worker",
+      "name": "hotel-worker-deploy",
+      "kind": "Pipeline",
+      "group": "proj",
+      "detail": "Builds the image, deploys to dev, then prd after approval",
+      "state": "new",
+      "uses": [
+        {
+          "to": "repo-workers",
+          "label": "source"
+        },
+        {
+          "to": "sc-dev",
+          "label": "signs in"
+        },
+        {
+          "to": "sc-prd",
+          "label": "signs in"
+        },
+        {
+          "to": "env-prd",
+          "label": "approval"
+        },
+        {
+          "to": "cr",
+          "label": "pushes image"
+        },
+        {
+          "to": "worker",
+          "label": "deploys"
+        }
+      ]
+    },
+    {
+      "id": "pl-job",
+      "name": "hotel-reports-job-deploy",
+      "kind": "Pipeline",
+      "group": "proj",
+      "detail": "Builds the image, deploys to dev, then prd after approval",
+      "state": "new",
+      "uses": [
+        {
+          "to": "repo-workers",
+          "label": "source"
+        },
+        {
+          "to": "sc-dev",
+          "label": "signs in"
+        },
+        {
+          "to": "sc-prd",
+          "label": "signs in"
+        },
+        {
+          "to": "env-prd",
+          "label": "approval"
+        },
+        {
+          "to": "cr",
+          "label": "pushes image"
+        },
+        {
+          "to": "job",
+          "label": "deploys"
+        }
+      ]
+    },
+    {
+      "id": "sc-dev",
+      "name": "cloudcity-hotel-dev",
+      "kind": "Service connection",
+      "group": "proj",
+      "detail": "Azure sign-in for the dev resource groups",
+      "state": "existing"
+    },
+    {
+      "id": "sc-prd",
+      "name": "cloudcity-hotel-prd",
+      "kind": "Service connection",
+      "group": "proj",
+      "detail": "Azure sign-in for the prd resource groups",
+      "state": "existing"
+    },
+    {
+      "id": "env-prd",
+      "name": "hotel-production",
+      "kind": "Environment",
+      "group": "proj",
+      "detail": "Approval by the Baron Administrator before each deploy",
+      "state": "existing"
+    },
+    {
+      "id": "payapi",
+      "name": "credit-exchange-payments-api",
+      "kind": "Payments API",
+      "group": "pay",
+      "detail": "api.creditexchange.example, key kept in Key Vault",
+      "short": "payments",
+      "state": "existing"
+    }
+  ],
+  "coverage": {
+    "contents": "included",
+    "identity": "included",
+    "monitoring": "included",
+    "delivery": "included",
+    "external": "included"
+  },
+  "sections": [
+    {
+      "id": "ado",
+      "kind": "delivery",
+      "label": "Azure DevOps organization",
+      "name": "cloudcity",
+      "icon": "azure-devops",
+      "detail": "dev.azure.com/cloudcity"
+    },
+    {
+      "id": "out",
+      "kind": "external",
+      "label": "Outside Azure",
+      "name": "Galactic Credit Exchange"
     }
   ]
 }
