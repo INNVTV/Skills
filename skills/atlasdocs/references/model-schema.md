@@ -34,6 +34,7 @@ An Atlas Doc is built from one JSON file, the model. `scripts/build.mjs` validat
 | `environmentSeparation` | no | `resourceGroup`, `subscription` or `mixed`. A record of the decision; the structure itself comes from `subscriptions` and `groups`. |
 | `subscriptions` | no | The subscriptions. Leave it out if they are not known. |
 | `sections` | no | What sits beside the Azure resources: delivery organizations and systems outside Azure. See "Sections" below. |
+| `iconSets` | no | Paths, relative to the model, of extra icon files in the same shape as `assets/azure-icons.json`. Use only when the user asks for another vendor's icons in a section. Their keys can then be used as `icon`. Azure keys win on a clash. |
 | `coverage` | yes, or the build warns | The outcome of the sweep for each area. See "Coverage" below. |
 | `groups` | yes | The resource groups, in the order they should appear. |
 | `resources` | yes | The resources, in the order they should appear inside their group. |
@@ -80,7 +81,7 @@ A subscription, group or resource that exists only in some environments lists th
 | `rule` | no | Overrides the naming rule for this resource: `{ "min": 3, "max": 24, "chars": "lower-alnum" }`. Use it for a service that `naming-rules.json` does not cover. |
 | `state` | no | `new` for a resource this change creates, `existing` for one that is already deployed. See below. |
 | `shared` | no | `true` for one resource that serves every environment, such as a single registry used by dev and production. It keeps one name, shows in every environment and says which ones it serves. |
-| `glyph` | no | For a thing in a section with no `icon`: `repo`, `pipeline`, `connection`, `environment`, `variables`, `bucket`, `package`, `project` or `external`. Without it the glyph is chosen from `kind`. |
+| `glyph` | no | For a thing in a section with no `icon`: `repo`, `pipeline`, `connection`, `environment`, `variables`, `bucket`, `package`, `project`, `api` or `external`. Without it the glyph is chosen from `kind`. |
 | `items` | no | Named things inside the resource that matter to the change: `[{ "name": "cosmos-primary-key", "kind": "secret", "state": "new" }]`. See below. |
 | `environments` | no | See above. |
 

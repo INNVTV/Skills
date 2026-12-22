@@ -100,6 +100,8 @@ If the refresh fails because there is no network or the page has changed, use th
 
 **Set the key on each resource.** Put the key in the resource's `icon` field. The build embeds only the icons the doc uses, so the file stays small and works offline. The key also selects the naming rule for that service.
 
+**Outside Azure, glyphs are the default.** Things in a delivery or outside section (repositories, pipelines, service connections, APIs, buckets) get a plain line glyph chosen from their `kind`, and Microsoft's own mark where the Azure set has one, such as `azure-devops` for the organization. Do not fetch another vendor's icons unless the user asks. If they do ask, for example for AWS, GitHub or Azure DevOps service icons, get that vendor's official set from the vendor, check that its terms allow use in documentation, write it to a JSON file next to the model in the same shape as `azure-icons.json` (`{ "source": "...", "icons": { "<key>": { "viewBox": "...", "body": "..." } } }`), list the file in the model's `iconSets`, and set `icon` on the things that should use it. Do not commit or redistribute a vendor's icon set with the skill.
+
 **Leave the artwork alone.** Microsoft's terms allow the icons in architecture diagrams and documentation, and ask that they are not cropped, flipped, rotated, distorted or recolored. Scale them uniformly and keep them legible in both light and dark mode by giving them enough contrast with the surface behind them, not by changing their colors.
 
 ### 5. Write the model

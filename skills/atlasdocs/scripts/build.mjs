@@ -87,6 +87,12 @@ for (const r of res) {
 let iconSet = null;
 if (existsSync(ICONS)) iconSet = JSON.parse(readFileSync(ICONS, 'utf8'));
 else errors.push('assets/azure-icons.json is missing. Run scripts/update-icons.mjs first.');
+// extra icon sets the user asked for (another vendor's official icons), in the same format as azure-icons.json
+for (const f of iconSet ? model.iconSets || [] : []) {
+  const path = resolve(dirname(resolve(modelPath)), f);
+  try { const extra = JSON.parse(readFileSync(path, 'utf8')).icons || {}; for (const [k, v] of Object.entries(extra)) if (!iconSet.icons[k] && v && v.viewBox && v.body) iconSet.icons[k] = v; }
+  catch (e) { warnings.push(`icon set "${f}" could not be read (${e.message}). Glyphs are shown where its icons were asked for.`); }
+}
 const used = new Set(['resource-groups']);
 if (iconSet && secs.length && iconSet.icons.subscriptions) { used.add('subscriptions'); model.subIcon = 'subscriptions'; }
 if (iconSet) for (const x of [...secs, ...groups.filter(g => g.section)]) {
