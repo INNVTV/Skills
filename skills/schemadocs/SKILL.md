@@ -10,7 +10,7 @@ A **Schema Doc** shows what a feature adds to a database and an API, exactly, so
 - **The schema page** draws each new table with every column: type, keys, whether it may be empty, and the words it allows. Lines show which column points at which table.
 - **The endpoints page** lists each new route: what it does, which app calls it and who may call it. It can also show where the new files sit, the access rules, and the calls each screen makes in order.
 
-On both pages, **new things are black and complete, and existing things are gray and cut down to what the reader needs for context.** The pages have no scripts and nothing to click. They print as they look.
+On both pages, **new things are black and complete, and existing things are gray and cut down to what the reader needs for context.** The one control is a light and dark switch. The pages open light, remember the reader's choice, and always print in black on white.
 
 Everything comes from one JSON **model** that you write. `scripts/build.mjs` checks the model, lays out the diagram and writes the pages. Never write or edit the HTML by hand.
 
@@ -138,7 +138,7 @@ The script chooses which tables go left and right and how the lines run. If the 
 If a browser is available (Playwright, a headless Chromium or a browser tool), open each page about 1400 pixels wide, take a screenshot and look at it:
 - Lines are easy to follow, and each ends with an arrow at the right key.
 - No text runs out of its box.
-- New things stand out and existing things recede.
+- New things stand out and existing things recede, in light and in dark.
 
 If no browser is available, say that you did not check the pages by eye.
 
@@ -160,5 +160,5 @@ If the model is missing, write it again from the page, which shows everything in
 
 - `references/model-schema.md` is the full model format, field by field, with everything the build checks.
 - `scripts/build.mjs` checks a model and writes the pages. `scripts/layout.mjs` lays out the diagram.
-- `assets/schema.css` and `assets/endpoints.css` hold the look of the two pages.
+- `assets/schema.css` and `assets/endpoints.css` hold the look of the two pages, and `assets/theme.css` holds the light and dark colors and the switch.
 - `examples/cloud-city-hotel.schemadoc.json` and the two pages beside it are a complete example.

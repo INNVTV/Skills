@@ -1,0 +1,13 @@
+/* Shared by both pages. Light is the default. Paper is always light. */
+:root { color-scheme: light; --bg: #fff; --ink: #111; --ink-2: #222; --ink-3: #333; --ink-4: #444; --mute: #555; --faint: #777; --old: #9a9a9a; --old-line: #bdbdbd; --rule: #e4e4e4; --mid: #6b6b6b; --bar: #111; --bar-ink: #fff; }
+@media screen {
+  :root[data-mode=dark] { color-scheme: dark; --bg: #0d0f12; --ink: #e8eaed; --ink-2: #d3d6da; --ink-3: #b4b9c0; --ink-4: #a4aab2; --mute: #9aa0a8; --faint: #8b9199; --old: #7a8088; --old-line: #434950; --rule: #24282e; --mid: #8d939b; --bar: #1f242a; --bar-ink: #e8eaed; }
+}
+#theme { float: right; position: relative; width: 52px; height: 28px; margin: 0 0 8px 16px; padding: 0 6px; display: flex; align-items: center; justify-content: space-between; border: 1.2px solid var(--old-line); border-radius: 14px; background: var(--bg); cursor: pointer; }
+#theme svg { width: 14px; height: 14px; fill: none; stroke: var(--old); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; position: relative; z-index: 1; }
+#theme i { position: absolute; top: 1px; left: 1px; width: 24px; height: 22px; border: 1.2px solid var(--ink); border-radius: 11px; background: var(--bg); transition: transform .2s; }
+#theme[aria-checked=true] i { transform: translateX(22px); }
+#theme[aria-checked=false] svg:first-of-type, #theme[aria-checked=true] svg:last-of-type { stroke: var(--ink); }
+#theme:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #theme i { transition: none; } }
+@media print { #theme { display: none; } }

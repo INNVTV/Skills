@@ -25,12 +25,12 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="skills/schemadocs/"><img src="skills/schemadocs/docs/images/hero.png" alt="The schema page and the endpoints page of a Schema Doc" width="100%"></a>
+      <a href="skills/schemadocs/"><img src="skills/schemadocs/docs/images/hero.png" alt="A Schema Doc in dark and light themes" width="100%"></a>
     </td>
     <td width="50%" valign="top">
       <h3><a href="skills/schemadocs/">Schema Docs</a></h3>
       <p><code>/schemadocs</code></p>
-      <p>The exact tables and endpoints a feature adds, in two plain black and white pages. New tables are drawn with every column, key and rule. New routes say what they do, who calls them and who may. What already exists stays in gray beside them, so the change stands out. Checks that the tables and routes agree, and prints as it looks.</p>
+      <p>The exact tables and endpoints a feature adds, in two plain black and white pages. New tables are drawn with every column, key and rule. New routes say what they do, who calls them and who may. What already exists stays in gray beside them, so the change stands out. Checks that the tables and routes agree. Light and dark themes, and prints cleanly.</p>
     </td>
   </tr>
 </table>

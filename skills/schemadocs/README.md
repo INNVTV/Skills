@@ -5,11 +5,11 @@
 
 <p align="center">
   <b>The tables and endpoints a feature adds, drawn beside what's already there.</b><br>
-  <code>/schemadocs</code> · Black and white · Two plain HTML pages · Works offline
+  <code>/schemadocs</code> · Black and white · Light and dark · Two plain HTML pages · Works offline
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="The schema page and the endpoints page of a Schema Doc" width="100%">
+  <img src="docs/images/hero.png" alt="The schema page of a Schema Doc in dark mode, behind the endpoints page in light mode" width="100%">
 </p>
 
 ---
@@ -23,7 +23,7 @@ A **Schema Doc** shows exactly what a feature adds to a database and an API, bef
 
 On both pages, **new is black and drawn in full. What already exists is gray and cut down to what you need for context.** You see the change first, and where it fits second.
 
-Each page is one `.html` file with no scripts and nothing to click. It opens anywhere and prints as it looks.
+Each page is one `.html` file with a single control, a light and dark switch. It opens anywhere and prints cleanly in black on white.
 
 **`/schemadocs`** is the agent skill that makes them. Describe the feature, or point it at a plan and your code, and it reads what exists, proposes the tables and routes in the style your code already uses, checks that the two pages agree, and hands them to you.
 
@@ -75,6 +75,11 @@ The calls each screen makes, in order, with existing routes in gray. It shows qu
 
 <img src="docs/images/flows.png" alt="Six screens, each with its calls numbered in order" width="100%">
 
+### Light and dark
+Pages open light. The switch at the top right changes to dark, where new things turn white and existing ones stay gray, and your choice is remembered. Paper is always black on white.
+
+<img src="docs/images/dark.png" alt="The schema page in dark mode" width="100%">
+
 ### Only the parts you need
 The access list, the screens and the folder view are optional. The skill includes them when your code has something to show, and leaves out any you don't want.
 
@@ -96,7 +101,7 @@ Install instructions are in the [repository README](../../README.md#install).
 |---|---|
 | `SKILL.md` | The instructions the agent follows. |
 | `references/model-schema.md` | The model format, field by field. |
-| `assets/` | The styles of the two pages. |
+| `assets/` | The styles of the two pages, in light and dark. |
 | `scripts/build.mjs` | Checks a model and builds the pages. |
 | `scripts/layout.mjs` | Places the tables and draws the lines. |
 | `examples/` | The Cloud City Hotel model and the two pages built from it. |

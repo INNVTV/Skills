@@ -124,22 +124,32 @@ if (checkOnly) { console.log(`✓ ${summary}. ${warnings.length ? plural(warning
 // ---------- shared page parts
 const status = meta.status ? ` <span class="tag">${esc(meta.status)}</span>` : '';
 const foot = `<p class="foot">${[meta.system, meta.title, meta.note, meta.updated].filter(Boolean).map(text).join(' · ')}</p>`;
+// The switch works like the one in Atlas Docs. It opens light, and the reader's choice is remembered.
+const SWITCH = `<button id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><i></i></button>`;
+const READ = `try { if (localStorage.getItem('schema-theme') === 'dark') document.documentElement.dataset.mode = 'dark'; } catch {}`;
+const FLIP = `{ const root = document.documentElement, b = document.getElementById('theme'), show = () => b.setAttribute('aria-checked', root.dataset.mode === 'dark');
+b.onclick = () => { const m = root.dataset.mode === 'dark' ? 'light' : 'dark'; root.dataset.mode = m; show(); try { localStorage.setItem('schema-theme', m); } catch {} }; show(); }`;
+const style = f => readFileSync(resolve(here, '../assets', f), 'utf8').trim();
 const page = (title, search, css, body) => `<!DOCTYPE html>
 <html lang="${esc(meta.lang || 'en')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(search)}">
 <style>
-${readFileSync(resolve(here, '../assets', css), 'utf8').trim()}
+${style('theme.css')}
+${style(css)}
 </style>
+<script>${READ}</script>
 </head>
 <body>
 <div class="page">
+  ${SWITCH}
 ${body}
 </div>
+<script>${FLIP}</script>
 </body>
 </html>
 `;
@@ -148,29 +158,29 @@ const box = old => `<i class="box${old ? ' g' : ''}"></i>`;
 // ---------- schema page
 function schemaPage() {
   const SANS = "system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif", MONO = "ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace";
-  const GRAY = '#9a9a9a', out = [];
-  const T = (x, y, s, size, o = {}) => `<text x="${x}" y="${y}" font-family="${o.mono ? MONO : SANS}" font-size="${size}" fill="${o.fill || '#111'}"${o.bold ? ` font-weight="${o.bold === true ? 700 : o.bold}"` : ''}${o.italic ? ' font-style="italic"' : ''}${o.anchor ? ` text-anchor="${o.anchor}"` : ''}${o.space ? ` letter-spacing="${o.space}"` : ''}>${esc(s)}</text>`;
+  const GRAY = 'var(--old)', out = [];
+  const T = (x, y, s, size, o = {}) => `<text x="${x}" y="${y}" font-family="${o.mono ? MONO : SANS}" font-size="${size}" fill="${o.fill || 'var(--ink)'}"${o.bold ? ` font-weight="${o.bold === true ? 700 : o.bold}"` : ''}${o.italic ? ' font-style="italic"' : ''}${o.anchor ? ` text-anchor="${o.anchor}"` : ''}${o.space ? ` letter-spacing="${o.space}"` : ''}>${esc(s)}</text>`;
   const line = (x1, y1, x2, y2, stroke, w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}"/>`;
-  for (const l of plan.labels) out.push(T(l.x, l.y, l.text, 10.5, { bold: true, space: 1.2, fill: l.old ? GRAY : '#111' }));
-  for (const s of plan.segments) out.push(line(s.x1, s.y1, s.x2, s.y2, '#333', 1.1).replace('/>', ' stroke-linecap="square"/>'));
-  for (const a of plan.arrows) out.push(`<path d="M${a.x + 9 * a.d},${a.y - 4.5} L${a.x},${a.y} L${a.x + 9 * a.d},${a.y + 4.5}" fill="none" stroke="#333" stroke-width="1.1"/>`);
-  for (const d of plan.dots) out.push(`<circle cx="${d.x}" cy="${d.y}" r="2.6" fill="#333"/>`);
+  for (const l of plan.labels) out.push(T(l.x, l.y, l.text, 10.5, { bold: true, space: 1.2, fill: l.old ? GRAY : 'var(--ink)' }));
+  for (const s of plan.segments) out.push(line(s.x1, s.y1, s.x2, s.y2, 'var(--ink-3)', 1.1).replace('/>', ' stroke-linecap="square"/>'));
+  for (const a of plan.arrows) out.push(`<path d="M${a.x + 9 * a.d},${a.y - 4.5} L${a.x},${a.y} L${a.x + 9 * a.d},${a.y + 4.5}" fill="none" stroke="var(--ink-3)" stroke-width="1.1"/>`);
+  for (const d of plan.dots) out.push(`<circle cx="${d.x}" cy="${d.y}" r="2.6" fill="var(--ink-3)"/>`);
   for (const t of plan.tables) {
-    const n = t.isNew, ink = n ? '#111' : GRAY, rim = n ? '#111' : '#bdbdbd', rw = n ? 1.5 : 1.25, head = n ? HEAD : KEY_HEAD, cx = t.x + t.w / 2, pad = n ? 40 : 36;
-    out.push('<g>', `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" fill="#fff" stroke="${rim}" stroke-width="${rw}"/>`,
+    const n = t.isNew, ink = n ? 'var(--ink)' : GRAY, rim = n ? 'var(--ink)' : 'var(--old-line)', rw = n ? 1.5 : 1.25, head = n ? HEAD : KEY_HEAD, cx = t.x + t.w / 2, pad = n ? 40 : 36;
+    out.push('<g>', `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" fill="var(--bg)" stroke="${rim}" stroke-width="${rw}"/>`,
       T(cx, t.y + (n ? 21 : 18), t.name, n ? 14 : 12.5, { mono: true, bold: true, anchor: 'middle', fill: ink }),
-      T(cx, t.y + (n ? 38 : 31), t.about || (n ? '' : 'already in the database'), n ? 11 : 10.5, { italic: true, anchor: 'middle', fill: n ? '#444' : GRAY }),
+      T(cx, t.y + (n ? 38 : 31), t.about || (n ? '' : 'already in the database'), n ? 11 : 10.5, { italic: true, anchor: 'middle', fill: n ? 'var(--ink-4)' : GRAY }),
       line(t.x, t.y + head, t.x + t.w, t.y + head, rim, rw));
     for (const r of t.rows) {
       const y = t.y + r.y;
-      if (r.heading) { if (!r.first) out.push(line(t.x, y, t.x + t.w, y, '#111', .6)); out.push(T(t.x + 12, y + 14, r.heading.toUpperCase(), 9.5, { bold: 600, space: .8, fill: '#555' })); continue; }
-      const c = r.column, add = !n && c.state === 'new', f = n || add ? '#111' : GRAY;
+      if (r.heading) { if (!r.first) out.push(line(t.x, y, t.x + t.w, y, 'var(--ink)', .6)); out.push(T(t.x + 12, y + 14, r.heading.toUpperCase(), 9.5, { bold: 600, space: .8, fill: 'var(--mute)' })); continue; }
+      const c = r.column, add = !n && c.state === 'new', f = n || add ? 'var(--ink)' : GRAY;
       if (add) out.push(T(t.x + 6, y + 13.5, 'NEW', 9.5, { bold: true }));
       else if (c.key) out.push(T(t.x + 12, y + 13.5, c.key, 9.5, { bold: true, fill: f }));
       out.push(T(t.x + pad, y + 14, c.name, 12, { mono: true, fill: f }), T(t.x + t.typeX, y + 14, c.type, 12, { mono: true, fill: f }));
-      if (c.null) out.push(T(t.x + t.w - 12, y + 14, 'NULL', 11, { mono: true, fill: n || add ? '#777' : GRAY, anchor: 'end' }));
+      if (c.null) out.push(T(t.x + t.w - 12, y + 14, 'NULL', 11, { mono: true, fill: n || add ? 'var(--faint)' : GRAY, anchor: 'end' }));
     }
-    if (t.ruleLines.length) { const y = t.y + t.rulesY; out.push(line(t.x, y, t.x + t.w, y, rim, rw)); t.ruleLines.forEach((r, i) => out.push(T(t.x + 12, y + 20 + i * RULE, r, 11, { fill: n ? '#222' : GRAY }))); }
+    if (t.ruleLines.length) { const y = t.y + t.rulesY; out.push(line(t.x, y, t.x + t.w, y, rim, rw)); t.ruleLines.forEach((r, i) => out.push(T(t.x + 12, y + 20 + i * RULE, r, 11, { fill: n ? 'var(--ink-2)' : GRAY }))); }
     out.push('</g>');
   }
   const cols = drawn.flatMap(t => t.columns), added = drawn.some(t => !t.isNew && t.columns.some(c => c.state === 'new')), old = drawn.some(t => !t.isNew);
@@ -185,7 +195,7 @@ function schemaPage() {
   <div class="key">${legend.map(l => `<span>${l}</span>`).join('')}</div>
   <div class="scroll" tabindex="0">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px;min-width:${Math.round(W * .7)}px" role="img" aria-label="${esc(newTables.length ? `${plural(newTables.length, 'new table')} drawn in full: ${newTables.map(t => t.name).join(', ')}` : `${plural(addedCols, 'new column')} on ${tables.map(t => t.name).join(', ')}`)}">
-<rect width="${W}" height="${H}" fill="#fff"/>
+<rect width="${W}" height="${H}" fill="var(--bg)"/>
 ${out.join('\n')}
 </svg>
   </div>
