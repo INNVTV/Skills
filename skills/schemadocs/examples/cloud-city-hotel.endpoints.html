@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Loyalty Points: new endpoints</title>
+<meta name="description" content="Every route that Loyalty Points adds, what it does, which app calls it and who may call it, drawn beside the routes that already exist.">
+<style>
+html { background: #fff; }
+body { margin: 0; padding: 28px 28px 48px; background: #fff; color: #111;
+       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+.page { max-width: 1180px; margin: 0 auto; }
+code { font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace; font-size: 0.92em; }
+h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.lede { margin: 0; max-width: 74ch; color: #222; }
+.tag { display: inline-block; font: 700 9.5px/1 system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+       border: 1.2px solid #111; padding: 3px 5px 2px; vertical-align: 2px; margin-left: 6px; white-space: nowrap; color: #111; background: #fff; }
+h1 .tag { font-size: 10.5px; vertical-align: 4px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 14px 0 0; padding: 10px 0; border-top: 1.5px solid #111; border-bottom: 1.5px solid #111; font-size: 12.5px; align-items: center; }
+.key i.box { display: inline-block; width: 22px; height: 12px; border: 1.5px solid #111; vertical-align: -2px; margin-right: 6px; }
+.key i.box.g { border-color: #bdbdbd; }
+h2 { font-size: 19px; margin: 40px 0 2px; padding-top: 14px; border-top: 3px solid #111; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+h2 small { font-size: 13px; font-weight: 400; color: #333; }
+h3 { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin: 30px 0 6px; }
+p.note { margin: 0 0 10px; max-width: 80ch; color: #222; }
+.sm { font-size: 12.5px; color: #333; }
+
+/* method labels */
+.m { display: inline-block; min-width: 38px; text-align: center; font: 700 10.5px/1 ui-monospace, Consolas, Menlo, monospace; padding: 4px 4px 3px; border: 1.2px solid #111; box-sizing: border-box; }
+.m-get { background: #fff; color: #111; }
+.m-post { background: #111; color: #fff; }
+.m-put { background: #6b6b6b; color: #fff; border-color: #6b6b6b; }
+.m-patch { background: #6b6b6b; color: #fff; border-color: #6b6b6b; }
+.m-delete { border-style: dashed; }
+.m.old { background: #fff; color: #a3a3a3; border-color: #c9c9c9; }
+
+/* the folder of controllers */
+.tree { min-width: 700px; box-sizing: border-box; border: 1.5px solid #111; font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace; font-size: 12.5px; }
+.tree .tr { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 96px; align-items: center; padding: 5px 12px 5px 0; border-top: 1px solid #e4e4e4; }
+.tree .tr:first-child { border-top: 0; }
+.tree .head { background: #111; color: #fff; font-weight: 700; padding-top: 7px; padding-bottom: 7px; }
+.tree .head .nm { padding-left: 14px; }
+.tree .head .ro, .tree .head .ct { font: 700 9.5px/1 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
+.tree .ct { text-align: right; }
+.tree .nm, .tree .ro { overflow-wrap: anywhere; padding-right: 10px; }
+.tree .old, .tree .more { color: #9a9a9a; }
+.tree .dir { color: #9a9a9a; }
+.tree .dir.new { color: #111; font-weight: 700; }
+.tree .new { color: #111; font-weight: 700; }
+.tree .more { font-family: system-ui, sans-serif; font-style: italic; }
+
+/* one controller */
+.card { border: 1.5px solid #111; margin: 14px 0 0; }
+.card header { padding: 10px 14px 9px; border-bottom: 1.5px solid #111; }
+.card .h1 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; align-items: baseline; }
+.card .cls { font-size: 14.5px; font-weight: 700; }
+.card .pre { font-size: 13.5px; font-weight: 700; }
+.card .h2 { margin-top: 2px; font-size: 13.5px; }
+.card .h3 { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 4px; font-size: 12.5px; color: #333; }
+.card .h3 span { min-width: 0; }
+.card header code { overflow-wrap: anywhere; }
+.card .h3 i { font: 700 9.5px/1 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; font-style: normal; color: #555; margin-right: 4px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; }
+table.ep { min-width: 860px; }
+table.ep th { font: 700 9.5px/1.2 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; text-align: left; color: #555; padding: 8px 10px 6px; border-bottom: 1px solid #111; }
+table.ep td { padding: 8px 10px; vertical-align: top; border-top: 1px solid #e4e4e4; font-size: 13.5px; }
+table.ep tbody tr:first-child td { border-top: 0; }
+table.ep .c-m { width: 58px; padding-right: 0; padding-left: 14px; }
+table.ep .c-r { width: 37%; }
+table.ep .c-f { width: 13%; font-size: 12.5px; }
+table.ep .c-w { width: 14%; font-size: 12.5px; }
+.rt { font-size: 12.5px; overflow-wrap: anywhere; }
+.rt .px { color: #666; }
+.rt b { color: #111; }
+tr.old td, td.old { color: #9a9a9a; }
+tr.old .rt { color: #9a9a9a; }
+table.plain { min-width: 720px; border: 1.5px solid #111; }
+table.plain.wide { min-width: 1040px; }
+table.plain th { font: 700 9.5px/1.2 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; text-align: left; color: #fff; background: #111; padding: 8px 12px 6px; }
+table.plain td { padding: 8px 12px; vertical-align: top; border-top: 1px solid #e4e4e4; font-size: 13.5px; }
+table.plain code { overflow-wrap: anywhere; }
+table.plain td.nw, table.plain td.nw code { white-space: nowrap; overflow-wrap: normal; }
+
+/* what each screen calls */
+.flows { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.flow { border: 1.5px solid #111; }
+.flow .fh { padding: 8px 12px 7px; border-bottom: 1.5px solid #111; }
+.flow .app { display: block; font: 700 9.5px/1.2 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #555; }
+.flow ol { list-style: none; margin: 0; padding: 4px 12px 8px; counter-reset: s; }
+.flow li { counter-increment: s; padding: 6px 0 6px 22px; border-top: 1px solid #e4e4e4; position: relative; font-size: 12.5px; overflow-wrap: anywhere; }
+.flow li:first-child { border-top: 0; }
+.flow li::before { content: counter(s); position: absolute; left: 0; top: 8px; font: 700 11px/1 system-ui, sans-serif; color: #555; }
+.flow li.old, .flow li.old code { color: #9a9a9a; }
+.flow li.old::before { color: #bdbdbd; }
+
+.later { border: 1.5px dashed #9a9a9a; padding: 12px 14px; margin-top: 14px; color: #555; }
+.later b { color: #333; }
+.later code { color: #555; }
+.alt { border-left: 3px solid #111; padding: 2px 0 2px 12px; margin: 12px 0 0; max-width: 82ch; }
+.foot { margin-top: 34px; padding-top: 12px; border-top: 1.5px solid #111; font-size: 12px; color: #555; }
+@media (max-width: 640px) { body { padding: 18px 14px 36px; } }
+@media print { .card, .flow, .tree { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Loyalty Points: new endpoints <span class="tag">Proposed</span></h1>
+  <p class="lede">The routes and controllers this build adds to the Booking API, drawn beside the ones already there.</p>
+  <div class="key"><span><i class="box"></i>New</span><span><i class="box g"></i>Already in the service</span><span><span class="m m-get">GET</span> reads</span><span><span class="m m-post">POST</span> adds or sends</span><span><span class="m m-put">PUT</span> changes</span></div>
+  <h2>Booking API <small>17 new endpoints in four new controllers. No existing route changes.</small></h2>
+  <h3>Where the new controllers sit</h3>
+  <p class="note">One new folder, with one controller for each new table. The other controllers are not touched.</p>
+<div class="scroll" tabindex="0"><div class="tree"><div class="tr head"><span class="nm">Booking-Api/Controllers/</span><span class="ro">route</span><span class="ct">endpoints</span></div>
+<div class="tr old"><span class="nm" style="padding-left:14px">AvailabilityController.cs</span><span class="ro">/availability</span><span class="ct">2</span></div>
+<div class="tr old"><span class="nm" style="padding-left:14px">BookingsController.cs</span><span class="ro">/bookings</span><span class="ct">9</span></div>
+<div class="tr old"><span class="nm" style="padding-left:14px">GuestsController.cs</span><span class="ro">/guests</span><span class="ct">6</span></div>
+<div class="tr dir new"><span class="nm" style="padding-left:14px">Loyalty/ <span class="tag">new folder</span></span><span class="ro"></span><span class="ct"></span></div>
+<div class="tr new"><span class="nm" style="padding-left:36px">LoyaltyMembersController.cs <span class="tag">new</span></span><span class="ro">/loyalty/members</span><span class="ct">5</span></div>
+<div class="tr new"><span class="nm" style="padding-left:36px">LoyaltyPointsController.cs <span class="tag">new</span></span><span class="ro">/loyalty/points</span><span class="ct">3</span></div>
+<div class="tr new"><span class="nm" style="padding-left:36px">LoyaltyRewardsController.cs <span class="tag">new</span></span><span class="ro">/loyalty/rewards</span><span class="ct">4</span></div>
+<div class="tr new"><span class="nm" style="padding-left:36px">LoyaltyRedemptionsController.cs <span class="tag">new</span></span><span class="ro">/loyalty/redemptions</span><span class="ct">5</span></div>
+<div class="tr old"><span class="nm" style="padding-left:14px">ReportsController.cs</span><span class="ro">/reports</span><span class="ct">2</span></div>
+<div class="tr old"><span class="nm" style="padding-left:14px">RoomsController.cs</span><span class="ro">/rooms</span><span class="ct">4</span></div>
+</div></div>
+  <h3>The new endpoints</h3>
+<section class="card"><header><div class="h1"><code class="cls">LoyaltyMembersController</code><code class="pre">/loyalty/members</code></div><div class="h2">Joining, leaving and where a member stands.</div><div class="h3"><span><i>File</i> <code>Booking-Api/Controllers/Loyalty/LoyaltyMembersController.cs</code></span><span><i>Table</i> LoyaltyMembers</span></div></header>
+<div class="scroll" tabindex="0"><table class="ep"><thead><tr><th class="c-m"></th><th>Route</th><th>What it does</th><th>Called from</th><th>Who may call</th></tr></thead><tbody>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/members</span><b>/my</b></code></td><td>My membership: number, tier and balance. Empty when I have not joined.</td><td class="c-f">Booking Site</td><td class="c-w">Signed-in guests</td></tr>
+<tr><td class="c-m"><span class="m m-post">POST</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/members</span><b>/join</b></code></td><td>Joins the program. Joining again after leaving brings the old membership back.</td><td class="c-f">Booking Site</td><td class="c-w">Signed-in guests</td></tr>
+<tr><td class="c-m"><span class="m m-put">PUT</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/members</span><b>/leave</b></code></td><td>Leaves the program. The points stay on record and cannot be used.</td><td class="c-f">Booking Site</td><td class="c-w">Signed-in guests</td></tr>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/members</span><b>/by-guest/{guestId}</b></code></td><td>One guest's membership, shown when they check in.</td><td class="c-f">Staff Portal</td><td class="c-w">Front desk, Managers</td></tr>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/members</span><b>/list</b></code></td><td>Every member, filtered by name, number or tier.</td><td class="c-f">Staff Portal</td><td class="c-w">Front desk, Managers</td></tr>
+</tbody></table></div></section>
+<section class="card"><header><div class="h1"><code class="cls">LoyaltyPointsController</code><code class="pre">/loyalty/points</code></div><div class="h2">The history behind a balance.</div><div class="h3"><span><i>File</i> <code>Booking-Api/Controllers/Loyalty/LoyaltyPointsController.cs</code></span><span><i>Tables</i> LoyaltyPointEntries, LoyaltyMembers</span></div></header>
+<div class="scroll" tabindex="0"><table class="ep"><thead><tr><th class="c-m"></th><th>Route</th><th>What it does</th><th>Called from</th><th>Who may call</th></tr></thead><tbody>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/points</span><b>/my/list</b></code></td><td>My points, newest first, each with what earned or spent it.</td><td class="c-f">Booking Site</td><td class="c-w">Signed-in guests</td></tr>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/points</span><b>/by-member/{memberId}</b></code></td><td>The same history for one member.</td><td class="c-f">Staff Portal</td><td class="c-w">Front desk, Managers</td></tr>
+<tr><td class="c-m"><span class="m m-post">POST</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/points</span><b>/adjust</b></code></td><td>Adds or removes points by hand. A note is required, and the balance cannot go below zero.</td><td class="c-f">Staff Portal</td><td class="c-w">Managers</td></tr>
+</tbody></table></div></section>
+<section class="card"><header><div class="h1"><code class="cls">LoyaltyRewardsController</code><code class="pre">/loyalty/rewards</code></div><div class="h2">What points can be spent on.</div><div class="h3"><span><i>File</i> <code>Booking-Api/Controllers/Loyalty/LoyaltyRewardsController.cs</code></span><span><i>Table</i> LoyaltyRewards</span></div></header>
+<div class="scroll" tabindex="0"><table class="ep"><thead><tr><th class="c-m"></th><th>Route</th><th>What it does</th><th>Called from</th><th>Who may call</th></tr></thead><tbody>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/rewards</span><b>/list</b></code></td><td>The rewards on offer today, with their cost and tier.</td><td class="c-f">Booking Site, Staff Portal</td><td class="c-w">Everyone, signed in or not</td></tr>
+<tr><td class="c-m"><span class="m m-post">POST</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/rewards</span><b>/create</b></code></td><td>Adds a reward.</td><td class="c-f">Staff Portal</td><td class="c-w">Managers</td></tr>
+<tr><td class="c-m"><span class="m m-put">PUT</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/rewards</span><b>/edit</b></code></td><td>Changes a reward. Rewards already claimed keep the old name and cost.</td><td class="c-f">Staff Portal</td><td class="c-w">Managers</td></tr>
+<tr><td class="c-m"><span class="m m-put">PUT</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/rewards</span><b>/retire</b></code></td><td>Ends a reward today by setting its end date. The row stays.</td><td class="c-f">Staff Portal</td><td class="c-w">Managers</td></tr>
+</tbody></table></div></section>
+<section class="card"><header><div class="h1"><code class="cls">LoyaltyRedemptionsController</code><code class="pre">/loyalty/redemptions</code></div><div class="h2">Rewards a member has claimed for a stay.</div><div class="h3"><span><i>File</i> <code>Booking-Api/Controllers/Loyalty/LoyaltyRedemptionsController.cs</code></span><span><i>Tables</i> LoyaltyRedemptions, LoyaltyPointEntries, LoyaltyMembers</span></div></header>
+<div class="scroll" tabindex="0"><table class="ep"><thead><tr><th class="c-m"></th><th>Route</th><th>What it does</th><th>Called from</th><th>Who may call</th></tr></thead><tbody>
+<tr><td class="c-m"><span class="m m-post">POST</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/redemptions</span><b>/redeem</b></code></td><td>Claims a reward for one of my bookings and takes the points. Refused when the balance or tier is too low.</td><td class="c-f">Booking Site</td><td class="c-w">Signed-in guests</td></tr>
+<tr><td class="c-m"><span class="m m-put">PUT</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/redemptions</span><b>/cancel</b></code></td><td>Gives a reward back before it is used, and refunds the points.</td><td class="c-f">Booking Site</td><td class="c-w">Signed-in guests</td></tr>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/redemptions</span><b>/my/list</b></code></td><td>My rewards: held, used and cancelled.</td><td class="c-f">Booking Site</td><td class="c-w">Signed-in guests</td></tr>
+<tr><td class="c-m"><span class="m m-get">GET</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/redemptions</span><b>/by-booking/{bookingId}</b></code></td><td>The rewards held for a booking, shown when the guest checks in.</td><td class="c-f">Staff Portal</td><td class="c-w">Front desk, Managers</td></tr>
+<tr><td class="c-m"><span class="m m-put">PUT</span></td><td class="c-r"><code class="rt"><span class="px">/loyalty/redemptions</span><b>/use</b></code></td><td>Marks a held reward as used.</td><td class="c-f">Staff Portal</td><td class="c-w">Front desk, Managers</td></tr>
+</tbody></table></div></section>
+  <p class="alt"><b>One write has no route.</b> Points for a completed stay are added by the Booking Worker when the booking event arrives. It writes to <code>LoyaltyPointEntries</code> and <code>LoyaltyMembers</code> itself, so nothing outside can award a stay.</p>
+  <div class="later"><b>Later, not in this build:</b> points that expire. It would be a nightly job and a new <code>Kind</code>, with no new route.</div>
+  <h3>Who may call</h3>
+  <p class="note">Access is one list of paths, read top to bottom, and the first match wins. So the narrow lines sit above the open one.</p>
+<div class="scroll" tabindex="0"><table class="plain"><thead><tr><th>Path, in the order the lines are read</th><th>Method</th><th>Roles</th><th></th></tr></thead><tbody>
+<tr><td><code>/loyalty/rewards/list</code></td><td><code>GET</code></td><td><code>*</code></td><td>Open to everyone, so the rewards page works before signing in</td></tr>
+<tr><td><code>/loyalty/rewards/*</code></td><td><code>POST, PUT</code></td><td><code>Manager</code></td><td>Create, edit and retire</td></tr>
+<tr><td><code>/loyalty/points/adjust</code></td><td><code>POST</code></td><td><code>Manager</code></td><td>Points by hand</td></tr>
+<tr><td><code>/loyalty/points/by-member/*</code></td><td><code>GET</code></td><td><code>FrontDesk, Manager</code></td><td>One member's history</td></tr>
+<tr><td><code>/loyalty/members/by-guest/*</code></td><td><code>GET</code></td><td><code>FrontDesk, Manager</code></td><td>Shown at check-in</td></tr>
+<tr><td><code>/loyalty/members/list</code></td><td><code>GET</code></td><td><code>FrontDesk, Manager</code></td><td>The members page</td></tr>
+<tr><td><code>/loyalty/redemptions/by-booking/*</code></td><td><code>GET</code></td><td><code>FrontDesk, Manager</code></td><td>Shown at check-in</td></tr>
+<tr><td><code>/loyalty/redemptions/use</code></td><td><code>PUT</code></td><td><code>FrontDesk, Manager</code></td><td>Marks a reward used</td></tr>
+<tr><td><code>/loyalty/*</code></td><td><code>GET, POST, PUT</code></td><td><code>Guest</code></td><td>Everything else in the area. It must stay below the lines above.</td></tr>
+<tr class="old"><td><code>/bookings/*</code></td><td><code>GET, POST, PUT</code></td><td><code>Guest, FrontDesk, Manager</code></td><td>Already there</td></tr>
+</tbody></table></div>
+  <h3>What each screen calls, in order</h3>
+  <p class="note">The longest case of each is drawn. A step drops out when it isn't needed.</p>
+<div class="flows">
+<div class="flow"><div class="fh"><span class="app">Booking Site</span><b>Joining the program</b></div><ol>
+<li class="old"><span class="m m-get old">GET</span> <code>/guests/my</code></li>
+<li><span class="m m-post">POST</span> <code>/loyalty/members/join</code></li>
+<li><span class="m m-get">GET</span> <code>/loyalty/members/my</code></li>
+</ol></div>
+<div class="flow"><div class="fh"><span class="app">Booking Site</span><b>Booking a room and using points</b></div><ol>
+<li><span class="m m-get">GET</span> <code>/loyalty/members/my</code></li>
+<li><span class="m m-get">GET</span> <code>/loyalty/rewards/list</code></li>
+<li class="old"><span class="m m-post old">POST</span> <code>/bookings/create</code></li>
+<li><span class="m m-post">POST</span> <code>/loyalty/redemptions/redeem</code></li>
+</ol></div>
+<div class="flow"><div class="fh"><span class="app">Booking Site</span><b>My points</b></div><ol>
+<li><span class="m m-get">GET</span> <code>/loyalty/members/my</code></li>
+<li><span class="m m-get">GET</span> <code>/loyalty/points/my/list</code></li>
+<li><span class="m m-get">GET</span> <code>/loyalty/redemptions/my/list</code></li>
+<li><span class="m m-put">PUT</span> <code>/loyalty/redemptions/cancel</code></li>
+<li><span class="m m-put">PUT</span> <code>/loyalty/members/leave</code></li>
+</ol></div>
+<div class="flow"><div class="fh"><span class="app">Staff Portal</span><b>Checking a guest in</b></div><ol>
+<li class="old"><span class="m m-get old">GET</span> <code>/bookings/id/{id}</code></li>
+<li><span class="m m-get">GET</span> <code>/loyalty/members/by-guest/{guestId}</code></li>
+<li><span class="m m-get">GET</span> <code>/loyalty/redemptions/by-booking/{bookingId}</code></li>
+<li><span class="m m-put">PUT</span> <code>/loyalty/redemptions/use</code></li>
+<li class="old"><span class="m m-put old">PUT</span> <code>/bookings/check-in</code></li>
+</ol></div>
+<div class="flow"><div class="fh"><span class="app">Staff Portal</span><b>Members</b></div><ol>
+<li><span class="m m-get">GET</span> <code>/loyalty/members/list</code></li>
+<li><span class="m m-get">GET</span> <code>/loyalty/points/by-member/{memberId}</code></li>
+<li><span class="m m-post">POST</span> <code>/loyalty/points/adjust</code></li>
+</ol></div>
+<div class="flow"><div class="fh"><span class="app">Staff Portal</span><b>Rewards</b></div><ol>
+<li><span class="m m-get">GET</span> <code>/loyalty/rewards/list</code></li>
+<li><span class="m m-post">POST</span> <code>/loyalty/rewards/create</code></li>
+<li><span class="m m-put">PUT</span> <code>/loyalty/rewards/edit</code></li>
+<li><span class="m m-put">PUT</span> <code>/loyalty/rewards/retire</code></li>
+</ol></div>
+</div>
+  <p class="foot">Cloud City Hotel · Loyalty Points · Invented sample · December 22, 2026</p>
+</div>
+</body>
+</html>

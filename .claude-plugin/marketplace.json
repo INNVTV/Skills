@@ -25,6 +25,15 @@
       "skills": [
         "./skills/atlasdocs"
       ]
+    },
+    {
+      "name": "schemadocs",
+      "description": "Schema Docs: plain black and white pages that show the exact tables and API endpoints a feature adds, beside the ones that already exist, with checks that the two agree.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/schemadocs"
+      ]
     }
   ]
 }

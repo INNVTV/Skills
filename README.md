@@ -23,6 +23,16 @@
       <p>A one-page map of an Azure setup, in one HTML file. Every resource group and every resource by its full name with its official Azure icon, what each one connects to, and every name checked against Azure's rules. Follows your naming convention, switches between environments, marks what a change adds to what already exists, and copies the lot as a tree or a list.</p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="skills/schemadocs/"><img src="skills/schemadocs/docs/images/hero.png" alt="The schema page and the endpoints page of a Schema Doc" width="100%"></a>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="skills/schemadocs/">Schema Docs</a></h3>
+      <p><code>/schemadocs</code></p>
+      <p>The exact tables and endpoints a feature adds, in two plain black and white pages. New tables are drawn with every column, key and rule. New routes say what they do, who calls them and who may. What already exists stays in gray beside them, so the change stands out. Checks that the tables and routes agree, and prints as it looks.</p>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -47,6 +57,7 @@ Because everything the skill needs is inside its folder, it travels: install it 
 |---|---|---|
 | [**Strata Docs**](skills/stratadocs/) | `/stratadocs` | Builds interactive, zoomable architecture documents as one HTML file, based on the C4 model: four levels from context to code, hover focus, playable flows that show reads and writes apart, tag overlays, search and deep links. |
 | [**Atlas Docs**](skills/atlasdocs/) | `/atlasdocs` | Maps an Azure resource setup on one HTML page: every resource group, each resource's full name with its official Azure icon, and what it connects to, with names checked against Azure's rules. Also shows what is inside each resource, what a change adds, and the pipelines that deploy it. |
+| [**Schema Docs**](skills/schemadocs/) | `/schemadocs` | Shows the exact tables and endpoints a feature adds, in black, beside the ones that already exist, in gray: every column, key and rule, and every route with what it does and who may call it. |
 
 ## Install
 
@@ -90,7 +101,8 @@ Copy the skill's folder into the agent's skills directory if it supports the `SK
 │   └── skill-template/           Starter SKILL.md and README.md for new skills
 └── skills/
     ├── stratadocs/               One folder per skill
-    └── atlasdocs/
+    ├── atlasdocs/
+    └── schemadocs/
 ```
 
 ## Adding a skill

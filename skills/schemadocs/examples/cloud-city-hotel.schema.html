@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Loyalty Points: schema of the new tables</title>
+<meta name="description" content="Every column, key and rule of the tables that Loyalty Points adds, drawn beside the tables that already exist.">
+<style>
+html { background: #fff; }
+body { margin: 0; padding: 28px 28px 40px; background: #fff; color: #111;
+       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.page { max-width: 1500px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.lede { margin: 0 0 4px; font-size: 14px; line-height: 1.5; max-width: 70ch; color: #222; }
+.tag { display: inline-block; font: 700 10.5px/1 system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; border: 1.2px solid #111; padding: 3px 5px 2px; vertical-align: 4px; margin-left: 6px; white-space: nowrap; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 14px 0 18px; padding: 10px 0;
+       border-top: 1.5px solid #111; border-bottom: 1.5px solid #111; font-size: 12.5px; }
+.key span b { font-weight: 700; }
+.key i.box { display: inline-block; width: 22px; height: 12px; border: 1.5px solid #111; vertical-align: -2px; margin-right: 6px; }
+.key i.box.g { border-color: #bdbdbd; }
+.key i.ln { display: inline-block; width: 24px; border-top: 1.2px solid #333; vertical-align: 4px; margin-right: 6px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroll svg { display: block; width: 100%; min-width: 1120px; height: auto; }
+.notes { margin: 22px 0 0; padding: 14px 0 0; border-top: 1.5px solid #111; max-width: 86ch; }
+.notes h2 { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 8px; }
+.notes ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; }
+.notes li { margin: 0 0 4px; }
+code { font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace; font-size: 0.93em; }
+.foot { margin-top: 18px; font-size: 12px; color: #555; }
+@media print { body { padding: 0; } .scroll svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Loyalty Points: schema of the new tables <span class="tag">Proposed</span></h1>
+  <p class="lede">Four new tables in the <code>bookings</code> database on Azure SQL. Each is drawn with every column. Tables that are already there are gray and show only their key.</p>
+  <div class="key"><span><i class="box"></i>New table</span><span><i class="box g"></i>Existing table</span><span><i class="ln"></i>The column holds that table's key</span><span><b>PK</b> primary key</span><span><b>UQ</b> part of a unique rule</span><span><b>NULL</b> may be empty</span></div>
+  <div class="scroll" tabindex="0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1434 918" style="max-width:1434px;min-width:1004px" role="img" aria-label="4 new tables drawn in full: LoyaltyMembers, LoyaltyRewards, LoyaltyPointEntries, LoyaltyRedemptions">
+<rect width="1434" height="918" fill="#fff"/>
+<text x="40" y="46" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="10.5" fill="#111" font-weight="700" letter-spacing="1.2">NEW TABLES</text>
+<text x="970" y="46" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="10.5" fill="#111" font-weight="700" letter-spacing="1.2">NEW TABLES</text>
+<text x="606" y="142" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="10.5" fill="#9a9a9a" font-weight="700" letter-spacing="1.2">EXISTING</text>
+<line x1="493.5" y1="142" x2="493.5" y2="202" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="456" y1="142" x2="493.5" y2="142" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="493.5" y1="202" x2="606" y2="202" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="895" y1="262" x2="895" y2="614" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="895" y1="262" x2="970" y2="262" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="895" y1="614" x2="970" y2="614" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="820" y1="300" x2="895" y2="300" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="1408" y1="282" x2="1408" y2="554" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="1386" y1="282" x2="1408" y2="282" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="1386" y1="554" x2="1408" y2="554" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="932.5" y1="122" x2="932.5" y2="574" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="932.5" y1="142" x2="970" y2="142" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="932.5" y1="574" x2="970" y2="574" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="531" y1="122" x2="932.5" y2="122" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="456" y1="122" x2="531" y2="122" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="857.5" y1="554" x2="857.5" y2="594" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="857.5" y1="594" x2="970" y2="594" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="568.5" y1="554" x2="857.5" y2="554" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<line x1="456" y1="554" x2="568.5" y2="554" stroke="#333" stroke-width="1.1" stroke-linecap="square"/>
+<path d="M597,197.5 L606,202 L597,206.5" fill="none" stroke="#333" stroke-width="1.1"/>
+<path d="M829,295.5 L820,300 L829,304.5" fill="none" stroke="#333" stroke-width="1.1"/>
+<path d="M1395,549.5 L1386,554 L1395,558.5" fill="none" stroke="#333" stroke-width="1.1"/>
+<path d="M465,117.5 L456,122 L465,126.5" fill="none" stroke="#333" stroke-width="1.1"/>
+<path d="M465,549.5 L456,554 L465,558.5" fill="none" stroke="#333" stroke-width="1.1"/>
+<circle cx="895" cy="300" r="2.6" fill="#333"/>
+<circle cx="932.5" cy="142" r="2.6" fill="#333"/>
+<g>
+<rect x="40" y="64" width="416" height="388" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="248" y="85" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#111" font-weight="700" text-anchor="middle">LoyaltyMembers</text>
+<text x="248" y="102" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#444" font-style="italic" text-anchor="middle">one row per guest who joins</text>
+<line x1="40" y1="112" x2="456" y2="112" stroke="#111" stroke-width="1.5"/>
+<text x="52" y="125.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">PK</text>
+<text x="80" y="126" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Id</text>
+<text x="280" y="126" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT IDENTITY</text>
+<text x="52" y="145.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">UQ</text>
+<text x="80" y="146" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">GuestId</text>
+<text x="280" y="146" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UNIQUEIDENTIFIER</text>
+<text x="52" y="165.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">UQ</text>
+<text x="80" y="166" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">MemberNumber</text>
+<text x="280" y="166" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">VARCHAR(12)</text>
+<line x1="40" y1="172" x2="456" y2="172" stroke="#111" stroke-width="0.6"/>
+<text x="52" y="186" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">STANDING</text>
+<text x="80" y="206" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Tier</text>
+<text x="280" y="206" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">VARCHAR(20)</text>
+<text x="80" y="226" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">PointsBalance</text>
+<text x="280" y="226" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">INT</text>
+<line x1="40" y1="232" x2="456" y2="232" stroke="#111" stroke-width="0.6"/>
+<text x="52" y="246" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">DATES</text>
+<text x="80" y="266" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">JoinedDate</text>
+<text x="280" y="266" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="80" y="286" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LeftDate</text>
+<text x="280" y="286" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="444" y="286" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<line x1="40" y1="292" x2="456" y2="292" stroke="#111" stroke-width="0.6"/>
+<text x="52" y="306" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">THE STAMP</text>
+<text x="80" y="326" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">CreatedDate</text>
+<text x="280" y="326" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="80" y="346" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LastModifiedDate</text>
+<text x="280" y="346" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="80" y="366" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LastModifiedById</text>
+<text x="280" y="366" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UNIQUEIDENTIFIER</text>
+<line x1="40" y1="372" x2="456" y2="372" stroke="#111" stroke-width="1.5"/>
+<text x="52" y="392" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">UNIQUE (GuestId)</text>
+<text x="52" y="408" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">UNIQUE (MemberNumber)</text>
+<text x="52" y="424" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">CHECK: PointsBalance is never below zero</text>
+<text x="52" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">Tier: cloud-car | tibanna | carbonite</text>
+</g>
+<g>
+<rect x="40" y="496" width="416" height="392" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="248" y="517" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#111" font-weight="700" text-anchor="middle">LoyaltyRewards</text>
+<text x="248" y="534" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#444" font-style="italic" text-anchor="middle">one row per reward on offer</text>
+<line x1="40" y1="544" x2="456" y2="544" stroke="#111" stroke-width="1.5"/>
+<text x="52" y="557.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">PK</text>
+<text x="80" y="558" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Id</text>
+<text x="280" y="558" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT IDENTITY</text>
+<text x="52" y="577.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">UQ</text>
+<text x="80" y="578" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Code</text>
+<text x="280" y="578" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">VARCHAR(40)</text>
+<text x="80" y="598" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Name</text>
+<text x="280" y="598" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">NVARCHAR(255)</text>
+<text x="80" y="618" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Kind</text>
+<text x="280" y="618" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">VARCHAR(20)</text>
+<line x1="40" y1="624" x2="456" y2="624" stroke="#111" stroke-width="0.6"/>
+<text x="52" y="638" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">WHAT IT TAKES</text>
+<text x="80" y="658" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">PointsCost</text>
+<text x="280" y="658" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">INT</text>
+<text x="80" y="678" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">MinimumTier</text>
+<text x="280" y="678" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">VARCHAR(20)</text>
+<text x="444" y="678" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<line x1="40" y1="684" x2="456" y2="684" stroke="#111" stroke-width="0.6"/>
+<text x="52" y="698" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">WHEN IT IS OFFERED</text>
+<text x="80" y="718" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">StartsDate</text>
+<text x="280" y="718" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="80" y="738" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">EndsDate</text>
+<text x="280" y="738" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="444" y="738" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<line x1="40" y1="744" x2="456" y2="744" stroke="#111" stroke-width="0.6"/>
+<text x="52" y="758" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">THE STAMP</text>
+<text x="80" y="778" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">CreatedDate</text>
+<text x="280" y="778" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="80" y="798" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LastModifiedDate</text>
+<text x="280" y="798" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="80" y="818" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LastModifiedById</text>
+<text x="280" y="818" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UNIQUEIDENTIFIER</text>
+<line x1="40" y1="824" x2="456" y2="824" stroke="#111" stroke-width="1.5"/>
+<text x="52" y="844" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">UNIQUE (Code)</text>
+<text x="52" y="860" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">Kind: room-upgrade | late-checkout | dining</text>
+<text x="52" y="876" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">MinimumTier: the same words as Tier</text>
+</g>
+<g>
+<rect x="970" y="64" width="416" height="388" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="1178" y="85" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#111" font-weight="700" text-anchor="middle">LoyaltyPointEntries</text>
+<text x="1178" y="102" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#444" font-style="italic" text-anchor="middle">one row per change to a balance</text>
+<line x1="970" y1="112" x2="1386" y2="112" stroke="#111" stroke-width="1.5"/>
+<text x="982" y="125.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">PK</text>
+<text x="1010" y="126" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Id</text>
+<text x="1210" y="126" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT IDENTITY</text>
+<text x="1010" y="146" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">MemberId</text>
+<text x="1210" y="146" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT</text>
+<line x1="970" y1="152" x2="1386" y2="152" stroke="#111" stroke-width="0.6"/>
+<text x="982" y="166" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">WHAT CHANGED</text>
+<text x="982" y="185.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">UQ</text>
+<text x="1010" y="186" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Kind</text>
+<text x="1210" y="186" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">VARCHAR(20)</text>
+<text x="1010" y="206" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Points</text>
+<text x="1210" y="206" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">INT</text>
+<text x="1010" y="226" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BalanceAfter</text>
+<text x="1210" y="226" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">INT</text>
+<line x1="970" y1="232" x2="1386" y2="232" stroke="#111" stroke-width="0.6"/>
+<text x="982" y="246" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">WHY</text>
+<text x="982" y="265.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">UQ</text>
+<text x="1010" y="266" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BookingId</text>
+<text x="1210" y="266" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UNIQUEIDENTIFIER</text>
+<text x="1374" y="266" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<text x="982" y="285.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">UQ</text>
+<text x="1010" y="286" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LoyaltyRedemptionId</text>
+<text x="1210" y="286" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT</text>
+<text x="1374" y="286" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<text x="1010" y="306" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Note</text>
+<text x="1210" y="306" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">NVARCHAR(500)</text>
+<text x="1374" y="306" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<text x="1010" y="326" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">StaffObjectId</text>
+<text x="1210" y="326" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UNIQUEIDENTIFIER</text>
+<text x="1374" y="326" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<line x1="970" y1="332" x2="1386" y2="332" stroke="#111" stroke-width="0.6"/>
+<text x="982" y="346" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">WHEN</text>
+<text x="1010" y="366" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">CreatedDate</text>
+<text x="1210" y="366" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<line x1="970" y1="372" x2="1386" y2="372" stroke="#111" stroke-width="1.5"/>
+<text x="982" y="392" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">UNIQUE (BookingId, Kind) when BookingId is set</text>
+<text x="982" y="408" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">UNIQUE (LoyaltyRedemptionId, Kind) when it is set</text>
+<text x="982" y="424" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">Kind: stay | redeem | refund | adjust</text>
+<text x="982" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">Rows are only added, never changed</text>
+</g>
+<g>
+<rect x="970" y="496" width="416" height="380" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="1178" y="517" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#111" font-weight="700" text-anchor="middle">LoyaltyRedemptions</text>
+<text x="1178" y="534" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#444" font-style="italic" text-anchor="middle">one row per reward claimed</text>
+<line x1="970" y1="544" x2="1386" y2="544" stroke="#111" stroke-width="1.5"/>
+<text x="982" y="557.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#111" font-weight="700">PK</text>
+<text x="1010" y="558" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Id</text>
+<text x="1210" y="558" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT IDENTITY</text>
+<text x="1010" y="578" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">MemberId</text>
+<text x="1210" y="578" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT</text>
+<text x="1010" y="598" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LoyaltyRewardId</text>
+<text x="1210" y="598" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BIGINT</text>
+<text x="1010" y="618" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">BookingId</text>
+<text x="1210" y="618" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UNIQUEIDENTIFIER</text>
+<line x1="970" y1="624" x2="1386" y2="624" stroke="#111" stroke-width="0.6"/>
+<text x="982" y="638" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">AS IT WAS WHEN CLAIMED</text>
+<text x="1010" y="658" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">RewardName</text>
+<text x="1210" y="658" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">NVARCHAR(255)</text>
+<text x="1010" y="678" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">PointsSpent</text>
+<text x="1210" y="678" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">INT</text>
+<line x1="970" y1="684" x2="1386" y2="684" stroke="#111" stroke-width="0.6"/>
+<text x="982" y="698" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">WHERE IT STANDS</text>
+<text x="1010" y="718" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">Status</text>
+<text x="1210" y="718" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">VARCHAR(20)</text>
+<text x="1010" y="738" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UsedDate</text>
+<text x="1210" y="738" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="1374" y="738" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<text x="1010" y="758" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">CancelledDate</text>
+<text x="1210" y="758" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="1374" y="758" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="11" fill="#777" text-anchor="end">NULL</text>
+<line x1="970" y1="764" x2="1386" y2="764" stroke="#111" stroke-width="0.6"/>
+<text x="982" y="778" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#555" font-weight="600" letter-spacing="0.8">THE STAMP</text>
+<text x="1010" y="798" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">CreatedDate</text>
+<text x="1210" y="798" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="1010" y="818" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LastModifiedDate</text>
+<text x="1210" y="818" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">DATETIME2(7)</text>
+<text x="1010" y="838" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">LastModifiedById</text>
+<text x="1210" y="838" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#111">UNIQUEIDENTIFIER</text>
+<line x1="970" y1="844" x2="1386" y2="844" stroke="#111" stroke-width="1.5"/>
+<text x="982" y="864" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" fill="#222">Status: held | used | cancelled</text>
+</g>
+<g>
+<rect x="606" y="154" width="214" height="64" fill="#fff" stroke="#bdbdbd" stroke-width="1.25"/>
+<text x="713" y="172" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12.5" fill="#9a9a9a" font-weight="700" text-anchor="middle">Guests</text>
+<text x="713" y="185" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="10.5" fill="#9a9a9a" font-style="italic" text-anchor="middle">already in the database</text>
+<line x1="606" y1="192" x2="820" y2="192" stroke="#bdbdbd" stroke-width="1.25"/>
+<text x="618" y="205.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#9a9a9a" font-weight="700">PK</text>
+<text x="642" y="206" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#9a9a9a">Id</text>
+<text x="680" y="206" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#9a9a9a">UNIQUEIDENTIFIER</text>
+</g>
+<g>
+<rect x="606" y="252" width="214" height="64" fill="#fff" stroke="#bdbdbd" stroke-width="1.25"/>
+<text x="713" y="270" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12.5" fill="#9a9a9a" font-weight="700" text-anchor="middle">Bookings</text>
+<text x="713" y="283" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="10.5" fill="#9a9a9a" font-style="italic" text-anchor="middle">already in the database</text>
+<line x1="606" y1="290" x2="820" y2="290" stroke="#bdbdbd" stroke-width="1.25"/>
+<text x="618" y="303.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="9.5" fill="#9a9a9a" font-weight="700">PK</text>
+<text x="642" y="304" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#9a9a9a">Id</text>
+<text x="680" y="304" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="12" fill="#9a9a9a">UNIQUEIDENTIFIER</text>
+</g>
+</svg>
+  </div>
+  <div class="notes"><h2>How to read it</h2><ul>
+    <li><b>Real foreign keys.</b> A line is a foreign key to the other table's <code>Id</code>. Guests and bookings are kept for good, so nothing here can be left pointing at a missing row.</li>
+    <li><b>The entries are the truth.</b> <code>PointsBalance</code> is the sum of a member's entries, saved on the member so a page can show it at once. Both are written in the same transaction.</li>
+    <li><b>Points can go down.</b> <code>Points</code> is positive for a stay or a refund and negative for a redemption. An adjustment can be either.</li>
+    <li><b>One award per stay.</b> The unique rule on <code>BookingId</code> and <code>Kind</code> means a booking event delivered twice still earns points once.</li>
+    <li><b>Copied, not pointed at.</b> <code>RewardName</code> and <code>PointsSpent</code> keep what the reward was when it was claimed, so a later price change does not rewrite history.</li>
+    <li><b>No Staff table.</b> Staff sign in with Entra ID. <code>StaffObjectId</code> holds their id from there, and only an adjustment fills it. <code>LastModifiedById</code> holds a guest's or a staff member's id, so it has no line.</li>
+    <li><b>Times are UTC.</b> The same as the rest of the database.</li>
+    <li><b>Nothing existing is altered.</b> Four create scripts. The Booking API and the Booking Worker are the only two that write to these tables.</li>
+  </ul></div>
+  <p class="foot">Cloud City Hotel · Loyalty Points · Invented sample · December 22, 2026</p>
+</div>
+</body>
+</html>

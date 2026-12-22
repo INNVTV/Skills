@@ -1,0 +1,344 @@
+{
+  "meta": {
+    "title": "Loyalty Points",
+    "system": "Cloud City Hotel",
+    "status": "Proposed",
+    "note": "Invented sample",
+    "updated": "December 22, 2026"
+  },
+  "schema": {
+    "database": "bookings",
+    "engine": "Azure SQL",
+    "tables": [
+      {
+        "name": "LoyaltyMembers",
+        "about": "one row per guest who joins",
+        "side": "left",
+        "columns": [
+          {"name": "Id", "type": "BIGINT IDENTITY", "key": "PK"},
+          {"name": "GuestId", "type": "UNIQUEIDENTIFIER", "key": "UQ", "ref": "Guests"},
+          {"name": "MemberNumber", "type": "VARCHAR(12)", "key": "UQ"},
+          {"name": "Tier", "type": "VARCHAR(20)", "group": "Standing"},
+          {"name": "PointsBalance", "type": "INT", "group": "Standing"},
+          {"name": "JoinedDate", "type": "DATETIME2(7)", "group": "Dates"},
+          {"name": "LeftDate", "type": "DATETIME2(7)", "null": true, "group": "Dates"},
+          {"name": "CreatedDate", "type": "DATETIME2(7)", "group": "The stamp"},
+          {"name": "LastModifiedDate", "type": "DATETIME2(7)", "group": "The stamp"},
+          {"name": "LastModifiedById", "type": "UNIQUEIDENTIFIER", "group": "The stamp"}
+        ],
+        "rules": ["UNIQUE (GuestId)", "UNIQUE (MemberNumber)", "CHECK: PointsBalance is never below zero", "Tier: cloud-car | tibanna | carbonite"]
+      },
+      {
+        "name": "LoyaltyRewards",
+        "about": "one row per reward on offer",
+        "side": "left",
+        "columns": [
+          {"name": "Id", "type": "BIGINT IDENTITY", "key": "PK"},
+          {"name": "Code", "type": "VARCHAR(40)", "key": "UQ"},
+          {"name": "Name", "type": "NVARCHAR(255)"},
+          {"name": "Kind", "type": "VARCHAR(20)"},
+          {"name": "PointsCost", "type": "INT", "group": "What it takes"},
+          {"name": "MinimumTier", "type": "VARCHAR(20)", "null": true, "group": "What it takes"},
+          {"name": "StartsDate", "type": "DATETIME2(7)", "group": "When it is offered"},
+          {"name": "EndsDate", "type": "DATETIME2(7)", "null": true, "group": "When it is offered"},
+          {"name": "CreatedDate", "type": "DATETIME2(7)", "group": "The stamp"},
+          {"name": "LastModifiedDate", "type": "DATETIME2(7)", "group": "The stamp"},
+          {"name": "LastModifiedById", "type": "UNIQUEIDENTIFIER", "group": "The stamp"}
+        ],
+        "rules": ["UNIQUE (Code)", "Kind: room-upgrade | late-checkout | dining", "MinimumTier: the same words as Tier"]
+      },
+      {
+        "name": "LoyaltyPointEntries",
+        "about": "one row per change to a balance",
+        "side": "right",
+        "columns": [
+          {"name": "Id", "type": "BIGINT IDENTITY", "key": "PK"},
+          {"name": "MemberId", "type": "BIGINT", "ref": "LoyaltyMembers"},
+          {"name": "Kind", "type": "VARCHAR(20)", "key": "UQ", "group": "What changed"},
+          {"name": "Points", "type": "INT", "group": "What changed"},
+          {"name": "BalanceAfter", "type": "INT", "group": "What changed"},
+          {"name": "BookingId", "type": "UNIQUEIDENTIFIER", "key": "UQ", "null": true, "ref": "Bookings", "group": "Why"},
+          {"name": "LoyaltyRedemptionId", "type": "BIGINT", "key": "UQ", "null": true, "ref": "LoyaltyRedemptions", "group": "Why"},
+          {"name": "Note", "type": "NVARCHAR(500)", "null": true, "group": "Why"},
+          {"name": "StaffObjectId", "type": "UNIQUEIDENTIFIER", "null": true, "group": "Why"},
+          {"name": "CreatedDate", "type": "DATETIME2(7)", "group": "When"}
+        ],
+        "rules": [
+          "UNIQUE (BookingId, Kind) when BookingId is set",
+          "UNIQUE (LoyaltyRedemptionId, Kind) when it is set",
+          "Kind: stay | redeem | refund | adjust",
+          "Rows are only added, never changed"
+        ]
+      },
+      {
+        "name": "LoyaltyRedemptions",
+        "about": "one row per reward claimed",
+        "side": "right",
+        "columns": [
+          {"name": "Id", "type": "BIGINT IDENTITY", "key": "PK"},
+          {"name": "MemberId", "type": "BIGINT", "ref": "LoyaltyMembers"},
+          {"name": "LoyaltyRewardId", "type": "BIGINT", "ref": "LoyaltyRewards"},
+          {"name": "BookingId", "type": "UNIQUEIDENTIFIER", "ref": "Bookings"},
+          {"name": "RewardName", "type": "NVARCHAR(255)", "group": "As it was when claimed"},
+          {"name": "PointsSpent", "type": "INT", "group": "As it was when claimed"},
+          {"name": "Status", "type": "VARCHAR(20)", "group": "Where it stands"},
+          {"name": "UsedDate", "type": "DATETIME2(7)", "null": true, "group": "Where it stands"},
+          {"name": "CancelledDate", "type": "DATETIME2(7)", "null": true, "group": "Where it stands"},
+          {"name": "CreatedDate", "type": "DATETIME2(7)", "group": "The stamp"},
+          {"name": "LastModifiedDate", "type": "DATETIME2(7)", "group": "The stamp"},
+          {"name": "LastModifiedById", "type": "UNIQUEIDENTIFIER", "group": "The stamp"}
+        ],
+        "rules": ["Status: held | used | cancelled"]
+      },
+      {"name": "Guests", "state": "existing", "columns": [{"name": "Id", "type": "UNIQUEIDENTIFIER", "key": "PK"}]},
+      {"name": "Bookings", "state": "existing", "columns": [{"name": "Id", "type": "UNIQUEIDENTIFIER", "key": "PK"}]}
+    ],
+    "notes": [
+      {
+        "title": "Real foreign keys.",
+        "text": "A line is a foreign key to the other table's `Id`. Guests and bookings are kept for good, so nothing here can be left pointing at a missing row."
+      },
+      {
+        "title": "The entries are the truth.",
+        "text": "`PointsBalance` is the sum of a member's entries, saved on the member so a page can show it at once. Both are written in the same transaction."
+      },
+      {"title": "Points can go down.", "text": "`Points` is positive for a stay or a refund and negative for a redemption. An adjustment can be either."},
+      {"title": "One award per stay.", "text": "The unique rule on `BookingId` and `Kind` means a booking event delivered twice still earns points once."},
+      {
+        "title": "Copied, not pointed at.",
+        "text": "`RewardName` and `PointsSpent` keep what the reward was when it was claimed, so a later price change does not rewrite history."
+      },
+      {
+        "title": "No Staff table.",
+        "text": "Staff sign in with Entra ID. `StaffObjectId` holds their id from there, and only an adjustment fills it. `LastModifiedById` holds a guest's or a staff member's id, so it has no line."
+      },
+      {"title": "Times are UTC.", "text": "The same as the rest of the database."},
+      {"title": "Nothing existing is altered.", "text": "Four create scripts. The Booking API and the Booking Worker are the only two that write to these tables."}
+    ]
+  },
+  "endpoints": {
+    "lede": "The routes and controllers this build adds to the Booking API, drawn beside the ones already there.",
+    "services": [
+      {
+        "name": "Booking API",
+        "lede": "17 new endpoints in four new controllers. No existing route changes.",
+        "root": "Booking-Api/Controllers/",
+        "treeNote": "One new folder, with one controller for each new table. The other controllers are not touched.",
+        "controllers": [
+          {"name": "AvailabilityController", "file": "AvailabilityController.cs", "route": "/availability", "state": "existing", "existingRoutes": 2},
+          {"name": "BookingsController", "file": "BookingsController.cs", "route": "/bookings", "state": "existing", "existingRoutes": 9},
+          {"name": "GuestsController", "file": "GuestsController.cs", "route": "/guests", "state": "existing", "existingRoutes": 6},
+          {
+            "name": "LoyaltyMembersController",
+            "folder": "Loyalty",
+            "file": "LoyaltyMembersController.cs",
+            "route": "/loyalty/members",
+            "purpose": "Joining, leaving and where a member stands.",
+            "tables": ["LoyaltyMembers"],
+            "routes": [
+              {
+                "method": "GET",
+                "path": "/my",
+                "does": "My membership: number, tier and balance. Empty when I have not joined.",
+                "from": ["Booking Site"],
+                "who": "Signed-in guests"
+              },
+              {
+                "method": "POST",
+                "path": "/join",
+                "does": "Joins the program. Joining again after leaving brings the old membership back.",
+                "from": ["Booking Site"],
+                "who": "Signed-in guests"
+              },
+              {
+                "method": "PUT",
+                "path": "/leave",
+                "does": "Leaves the program. The points stay on record and cannot be used.",
+                "from": ["Booking Site"],
+                "who": "Signed-in guests"
+              },
+              {
+                "method": "GET",
+                "path": "/by-guest/{guestId}",
+                "does": "One guest's membership, shown when they check in.",
+                "from": ["Staff Portal"],
+                "who": "Front desk, Managers"
+              },
+              {"method": "GET", "path": "/list", "does": "Every member, filtered by name, number or tier.", "from": ["Staff Portal"], "who": "Front desk, Managers"}
+            ]
+          },
+          {
+            "name": "LoyaltyPointsController",
+            "folder": "Loyalty",
+            "file": "LoyaltyPointsController.cs",
+            "route": "/loyalty/points",
+            "purpose": "The history behind a balance.",
+            "tables": ["LoyaltyPointEntries", "LoyaltyMembers"],
+            "routes": [
+              {
+                "method": "GET",
+                "path": "/my/list",
+                "does": "My points, newest first, each with what earned or spent it.",
+                "from": ["Booking Site"],
+                "who": "Signed-in guests"
+              },
+              {"method": "GET", "path": "/by-member/{memberId}", "does": "The same history for one member.", "from": ["Staff Portal"], "who": "Front desk, Managers"},
+              {
+                "method": "POST",
+                "path": "/adjust",
+                "does": "Adds or removes points by hand. A note is required, and the balance cannot go below zero.",
+                "from": ["Staff Portal"],
+                "who": "Managers"
+              }
+            ]
+          },
+          {
+            "name": "LoyaltyRewardsController",
+            "folder": "Loyalty",
+            "file": "LoyaltyRewardsController.cs",
+            "route": "/loyalty/rewards",
+            "purpose": "What points can be spent on.",
+            "tables": ["LoyaltyRewards"],
+            "routes": [
+              {
+                "method": "GET",
+                "path": "/list",
+                "does": "The rewards on offer today, with their cost and tier.",
+                "from": ["Booking Site", "Staff Portal"],
+                "who": "Everyone, signed in or not"
+              },
+              {"method": "POST", "path": "/create", "does": "Adds a reward.", "from": ["Staff Portal"], "who": "Managers"},
+              {
+                "method": "PUT",
+                "path": "/edit",
+                "does": "Changes a reward. Rewards already claimed keep the old name and cost.",
+                "from": ["Staff Portal"],
+                "who": "Managers"
+              },
+              {"method": "PUT", "path": "/retire", "does": "Ends a reward today by setting its end date. The row stays.", "from": ["Staff Portal"], "who": "Managers"}
+            ]
+          },
+          {
+            "name": "LoyaltyRedemptionsController",
+            "folder": "Loyalty",
+            "file": "LoyaltyRedemptionsController.cs",
+            "route": "/loyalty/redemptions",
+            "purpose": "Rewards a member has claimed for a stay.",
+            "tables": ["LoyaltyRedemptions", "LoyaltyPointEntries", "LoyaltyMembers"],
+            "routes": [
+              {
+                "method": "POST",
+                "path": "/redeem",
+                "does": "Claims a reward for one of my bookings and takes the points. Refused when the balance or tier is too low.",
+                "from": ["Booking Site"],
+                "who": "Signed-in guests"
+              },
+              {
+                "method": "PUT",
+                "path": "/cancel",
+                "does": "Gives a reward back before it is used, and refunds the points.",
+                "from": ["Booking Site"],
+                "who": "Signed-in guests"
+              },
+              {"method": "GET", "path": "/my/list", "does": "My rewards: held, used and cancelled.", "from": ["Booking Site"], "who": "Signed-in guests"},
+              {
+                "method": "GET",
+                "path": "/by-booking/{bookingId}",
+                "does": "The rewards held for a booking, shown when the guest checks in.",
+                "from": ["Staff Portal"],
+                "who": "Front desk, Managers"
+              },
+              {"method": "PUT", "path": "/use", "does": "Marks a held reward as used.", "from": ["Staff Portal"], "who": "Front desk, Managers"}
+            ]
+          },
+          {"name": "ReportsController", "file": "ReportsController.cs", "route": "/reports", "state": "existing", "existingRoutes": 2},
+          {"name": "RoomsController", "file": "RoomsController.cs", "route": "/rooms", "state": "existing", "existingRoutes": 4}
+        ],
+        "callouts": [
+          {
+            "title": "One write has no route.",
+            "text": "Points for a completed stay are added by the Booking Worker when the booking event arrives. It writes to `LoyaltyPointEntries` and `LoyaltyMembers` itself, so nothing outside can award a stay."
+          },
+          {"kind": "later", "title": "Later, not in this build:", "text": "points that expire. It would be a nightly job and a new `Kind`, with no new route."}
+        ],
+        "access": {
+          "note": "Access is one list of paths, read top to bottom, and the first match wins. So the narrow lines sit above the open one.",
+          "lines": [
+            {"path": "/loyalty/rewards/list", "methods": ["GET"], "roles": ["*"], "note": "Open to everyone, so the rewards page works before signing in"},
+            {"path": "/loyalty/rewards/*", "methods": ["POST", "PUT"], "roles": ["Manager"], "note": "Create, edit and retire"},
+            {"path": "/loyalty/points/adjust", "methods": ["POST"], "roles": ["Manager"], "note": "Points by hand"},
+            {"path": "/loyalty/points/by-member/*", "methods": ["GET"], "roles": ["FrontDesk", "Manager"], "note": "One member's history"},
+            {"path": "/loyalty/members/by-guest/*", "methods": ["GET"], "roles": ["FrontDesk", "Manager"], "note": "Shown at check-in"},
+            {"path": "/loyalty/members/list", "methods": ["GET"], "roles": ["FrontDesk", "Manager"], "note": "The members page"},
+            {"path": "/loyalty/redemptions/by-booking/*", "methods": ["GET"], "roles": ["FrontDesk", "Manager"], "note": "Shown at check-in"},
+            {"path": "/loyalty/redemptions/use", "methods": ["PUT"], "roles": ["FrontDesk", "Manager"], "note": "Marks a reward used"},
+            {"path": "/loyalty/*", "methods": ["GET", "POST", "PUT"], "roles": ["Guest"], "note": "Everything else in the area. It must stay below the lines above."},
+            {"path": "/bookings/*", "methods": ["GET", "POST", "PUT"], "roles": ["Guest", "FrontDesk", "Manager"], "note": "Already there", "state": "existing"}
+          ]
+        }
+      }
+    ],
+    "screens": [
+      {
+        "app": "Booking Site",
+        "name": "Joining the program",
+        "calls": [
+          {"method": "GET", "path": "/guests/my", "state": "existing"},
+          {"method": "POST", "path": "/loyalty/members/join"},
+          {"method": "GET", "path": "/loyalty/members/my"}
+        ]
+      },
+      {
+        "app": "Booking Site",
+        "name": "Booking a room and using points",
+        "calls": [
+          {"method": "GET", "path": "/loyalty/members/my"},
+          {"method": "GET", "path": "/loyalty/rewards/list"},
+          {"method": "POST", "path": "/bookings/create", "state": "existing"},
+          {"method": "POST", "path": "/loyalty/redemptions/redeem"}
+        ]
+      },
+      {
+        "app": "Booking Site",
+        "name": "My points",
+        "calls": [
+          {"method": "GET", "path": "/loyalty/members/my"},
+          {"method": "GET", "path": "/loyalty/points/my/list"},
+          {"method": "GET", "path": "/loyalty/redemptions/my/list"},
+          {"method": "PUT", "path": "/loyalty/redemptions/cancel"},
+          {"method": "PUT", "path": "/loyalty/members/leave"}
+        ]
+      },
+      {
+        "app": "Staff Portal",
+        "name": "Checking a guest in",
+        "calls": [
+          {"method": "GET", "path": "/bookings/id/{id}", "state": "existing"},
+          {"method": "GET", "path": "/loyalty/members/by-guest/{guestId}"},
+          {"method": "GET", "path": "/loyalty/redemptions/by-booking/{bookingId}"},
+          {"method": "PUT", "path": "/loyalty/redemptions/use"},
+          {"method": "PUT", "path": "/bookings/check-in", "state": "existing"}
+        ]
+      },
+      {
+        "app": "Staff Portal",
+        "name": "Members",
+        "calls": [
+          {"method": "GET", "path": "/loyalty/members/list"},
+          {"method": "GET", "path": "/loyalty/points/by-member/{memberId}"},
+          {"method": "POST", "path": "/loyalty/points/adjust"}
+        ]
+      },
+      {
+        "app": "Staff Portal",
+        "name": "Rewards",
+        "calls": [
+          {"method": "GET", "path": "/loyalty/rewards/list"},
+          {"method": "POST", "path": "/loyalty/rewards/create"},
+          {"method": "PUT", "path": "/loyalty/rewards/edit"},
+          {"method": "PUT", "path": "/loyalty/rewards/retire"}
+        ]
+      }
+    ]
+  }
+}
